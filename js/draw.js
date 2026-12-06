@@ -45,6 +45,13 @@ const P = {
   chevron: '<path d="M9.4 5.6 15.8 12l-6.4 6.4"/>',
   down: '<path d="M5.6 9.2 12 15.6l6.4-6.4"/>',
   up: '<path d="M5.6 14.8 12 8.4l6.4 6.4"/>',
+  smile: '<circle cx="12" cy="12" r="8.6"/><path d="M8.6 14.2c1.8 2.2 5 2.2 6.8 0"/><path d="M9.2 9.6h.01M14.8 9.6h.01" stroke-width="2.6"/>',
+  globe: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2M12 3.4c2.4 2.4 3.4 5.4 3.4 8.6s-1 6.2-3.4 8.6c-2.4-2.4-3.4-5.4-3.4-8.6S9.6 5.8 12 3.4"/>',
+  lock: '<rect x="5" y="10.6" width="14" height="9.6" rx="2"/><path d="M8.2 10.6V8a3.8 3.8 0 0 1 7.6 0v2.6"/>',
+  help: '<circle cx="12" cy="12" r="8.6"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .9-1 1.6v.5"/><path d="M12 16.8h.01" stroke-width="2.6"/>',
+  info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.8h.01" stroke-width="2.6"/>',
+  alert: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.6v5.2"/><path d="M12 16.2h.01" stroke-width="2.6"/>',
+  volume: '<path d="M4.4 9.4h3.4l4.4-3.8v12.8l-4.4-3.8H4.4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/>',
   restart: '<path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.4"/><path d="M4.4 3.8v4.4h4.4"/>',
 };
 export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ''}</svg>`;
@@ -53,7 +60,7 @@ export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 2
 export function blob(seed = 1, color = 'var(--yellow)') {
   const r = rng(seed); const pts = [];
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; pts.push([26 + Math.cos(a) * (23 + r() * 3), 18 + Math.sin(a) * (14 + r() * 3)]); }
-  return `<svg class="blob" viewBox="0 0 52 36" aria-hidden="true"><path d="${smooth(pts)}" fill="${color}" filter="url(#chalk)"/></svg>`;
+  return `<svg class="blob" viewBox="0 0 52 36" aria-hidden="true"><path d="${smooth(pts)}" fill="${color}"/></svg>`;
 }
 
 /** curva morbida chiusa che passa per i punti */
@@ -76,11 +83,11 @@ export function shapePath(kind, s = 24) {
   return `<rect x="${h - q * 0.62}" y="${h - q}" width="${q * 1.24}" height="${q * 2}" rx="1.5"/>`;
 }
 export function shape(kind, { fill = 'none', stroke = 'var(--ink)', sw = 2.4, cls = '' } = {}) {
-  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" filter="url(#marker)">${shapePath(kind)}</g></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round">${shapePath(kind)}</g></svg>`;
 }
 /** pallino di colore a pastello (strumento) */
 export function swatch(hex, on = true) {
-  return `<svg class="sw" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="${on ? hex : 'none'}" stroke="${on ? hex : '#cfcdc7'}" stroke-width="2.4" ${on ? 'filter="url(#crayon)"' : 'stroke-dasharray="3 3"'}/></svg>`;
+  return `<svg class="sw" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="${on ? hex : 'none'}" stroke="${on ? '#141414' : '#8a8780'}" stroke-width="2" ${on ? '' : 'stroke-dasharray="3 3"'}/></svg>`;
 }
 
 // ---------------------------------------------------------------- volti naïf (come la locandina NoART)
@@ -152,47 +159,34 @@ export function drawingSVG(m, cls = 'drawing') {
 }
 export const thumbHTML = (m) => (m.thumb ? `<img src="${m.thumb}" alt="">` : drawingSVG(m));
 
-// ---------------------------------------------------------------- grafici a pastello
-function roughRect(x, y, w, h, r) {
-  const j = () => (r() - 0.5) * 2.4;
-  return `M${x + j()} ${y + h} L${x + j()} ${y + j()} L${x + w + j()} ${y + j()} L${x + w + j()} ${y + h}Z`;
-}
-export function barChart(labels, values, { color = '#ffd23a', h = 180 } = {}) {
-  const W = 358, top = 24, bottom = 28, max = Math.max(1, ...values), r = rng(values.join('').length + 7);
-  const bw = (W - 16) / labels.length;
+// ---------------------------------------------------------------- grafici (linee dritte, valori sempre scritti)
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export function barChart(labels, values, { color = '#ffd23a', h = 190, label = '' } = {}) {
+  const W = 326, top = 26, bottom = 30, max = Math.max(1, ...values);
+  const bw = W / labels.length;
   const bars = values.map((v, i) => {
-    const bh = ((h - top - bottom) * v) / max, x = 8 + i * bw + bw * 0.18, y = h - bottom - bh;
-    return `${v ? `<path d="${roughRect(x, y, bw * 0.64, bh, r)}" fill="${color}" stroke="#141414" stroke-width="2.4" filter="url(#crayon)"/>` : ''}
-      <text class="val" x="${x + bw * 0.32}" y="${y - 6}" text-anchor="middle">${v}</text>
-      <text x="${x + bw * 0.32}" y="${h - 8}" text-anchor="middle">${labels[i]}</text>`;
+    const bh = ((h - top - bottom) * v) / max, x = i * bw + bw * 0.2, w = bw * 0.6, y = h - bottom - bh;
+    return `${v ? `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="${color}" stroke="#141414" stroke-width="2"/>` : ''}
+      <text class="val" x="${x + w / 2}" y="${y - 8}" text-anchor="middle">${v}</text>
+      <text x="${x + w / 2}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`;
   }).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img"><path d="M4 ${h - bottom} H${W - 4}" stroke="#141414" stroke-width="2.4" filter="url(#marker)"/>${bars}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}"><path d="M0 ${h - bottom} H${W}" stroke="#141414" stroke-width="2"/>${bars}</svg>`;
 }
-export function lineChart(labels, values, { h = 180, max = 9 } = {}) {
-  const W = 358, top = 24, bottom = 28, left = 12;
+export function lineChart(labels, values, { h = 190, max = 9, label = '' } = {}) {
+  const W = 326, top = 28, bottom = 30, left = 16;
   const step = labels.length > 1 ? (W - left * 2) / (labels.length - 1) : 0;
   const pts = values.map((v, i) => [left + i * step, h - bottom - ((h - top - bottom) * v) / max]);
-  const line = pts.length > 1 ? `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#2f6bd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon)"/>` : '';
-  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#ffd23a" stroke="#141414" stroke-width="2.4" filter="url(#marker)"/><text class="val" x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${labels[i]}</text>`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img"><path d="M4 ${h - bottom} H${W - 4}" stroke="#141414" stroke-width="2.4" filter="url(#marker)"/>${line}${dots}</svg>`;
+  const line = pts.length > 1 ? `<polyline points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#2f6bd6" stroke-width="3" stroke-linejoin="round"/>` : '';
+  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ffd23a" stroke="#141414" stroke-width="2"/><text class="val" x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}"><path d="M0 ${h - bottom} H${W}" stroke="#141414" stroke-width="2"/>${line}${dots}</svg>`;
 }
-export function hBarChart(rows) {
-  const W = 358, rowH = 44, h = rows.length * rowH + 8, labelW = 84, max = Math.max(1, ...rows.map((r) => r.value)), r = rng(rows.length * 13 + max);
+export function hBarChart(rows, { label = '' } = {}) {
+  const W = 326, rowH = 44, h = rows.length * rowH, labelW = 84, max = Math.max(1, ...rows.map((r) => r.value));
   const body = rows.map((row, i) => {
-    const y = 8 + i * rowH, bw = ((W - labelW - 44) * row.value) / max;
-    return `<text x="0" y="${y + 22}" style="font-size:14px;fill:#141414;font-weight:700">${row.label}</text>
-      ${row.value ? `<path d="M${labelW} ${y + 6 + (r() - .5) * 2} L${labelW + bw} ${y + 4 + (r() - .5) * 3} L${labelW + bw + (r() - .5) * 3} ${y + 28} L${labelW} ${y + 30}Z" fill="${row.color}" stroke="#141414" stroke-width="2.2" filter="url(#crayon)"/>` : ''}
-      <text class="val" x="${labelW + bw + 10}" y="${y + 25}">${row.value}</text>`;
+    const y = i * rowH, bw = ((W - labelW - 36) * row.value) / max;
+    return `<text x="0" y="${y + 26}" style="font-size:14px;fill:#141414;font-weight:700">${esc(row.label)}</text>
+      ${row.value ? `<rect x="${labelW}" y="${y + 8}" width="${bw}" height="26" fill="${row.color}" stroke="#141414" stroke-width="2"/>` : ''}
+      <text class="val" x="${labelW + bw + 8}" y="${y + 27}">${row.value}</text>`;
   }).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img">${body}</svg>`;
-}
-
-/** il dispositivo DIMO disegnato a mano (onboarding, accoppiamento) */
-export function deviceArt(on = false) {
-  return `<svg class="device-art" viewBox="0 0 220 150" aria-hidden="true"><g filter="url(#marker)" fill="none" stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M14 40h192v96H14z" fill="#fff"/><path d="M40 52h140v72H40z"/><path d="M98 40V14h24v26"/>
-    <circle cx="110" cy="22" r="5" fill="${on ? '#ffd23a' : '#fff'}"/>
-    <path d="M52 112c18-30 30 10 48-18s34 12 46-10 18 6 26-4" stroke="#141414"/>
-    ${[0, 1, 2, 3].map((i) => `<rect x="${186 + 0}" y="${50 + i * 18}" width="12" height="12" rx="3" ${i % 2 ? 'fill="#141414"' : ''}/>`).join('')}
-  </g>${on ? '<g filter="url(#crayon)"><path d="M110 4 L104 -6M118 6l8-8M102 8l-10-6" stroke="#ffd23a" stroke-width="5" stroke-linecap="round"/></g>' : ''}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${rows.map((r) => `${r.label} ${r.value}`).join(', ')}">${body}</svg>`;
 }

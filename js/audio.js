@@ -1,6 +1,5 @@
 // Suono: i campioni degli strumenti di DIMO (v8) mescolati dal nucleo, suonati in loop con Web Audio.
 import { renderLoop, encodeWav, SR } from './dimo-core.js';
-import { db } from './store.js';
 
 const SCALE_INDEX = { pentatonic: 0, major: 2, minor: 3 };
 const FILES = ['flute', 'violin', 'piano', 'guitar', 'bass', 'drums'];
@@ -18,8 +17,9 @@ export function audioCtx() {
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
 }
+// il volume si regola con i tasti del telefono: l'app suona sempre allo stesso livello
 export function applyVolume() {
-  if (master) master.gain.value = db.settings.sound ? db.settings.volume : 0;
+  if (master) master.gain.value = 0.9;
 }
 
 export function loadBank() {
@@ -81,7 +81,6 @@ let recAudio = null;
 export function playBlob(blob) {
   recAudio?.pause();
   recAudio = new Audio(URL.createObjectURL(blob));
-  recAudio.volume = db.settings.sound ? db.settings.volume : 0;
   recAudio.play();
   return recAudio;
 }

@@ -6,7 +6,7 @@ export const MOODS = ['happy', 'calm', 'sad', 'excited'];
 
 const defaults = () => ({
   onboarded: false,
-  settings: { paired: false, consent: false, lang: 'en', sound: true, volume: 0.8 },
+  settings: { consent: false, lang: 'en' },
   account: { name: 'Ms. Rossi', email: 'rossi@school.it' },
   children: [],
   groups: [],

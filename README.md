@@ -9,12 +9,11 @@
 
 | Schermata | Contenuto |
 |---|---|
-| Onboarding (3 passi) | Benvenuto "Draw it. Hear it." con volti naïf, consenso dei genitori che blocca l'avanzamento, accoppiamento con DIMO. Si rivede da Settings → Replay |
-| Home | Stato del dispositivo, riquadro di attesa, *Scan the drawing* e *Use phone camera instead*, linea che scorre durante la scansione. Dopo: melodia letta, colori (5 strumenti) e forme (4 percussioni) accesi o spenti, drum matrix a 8 passi, Preview and play, Speed, Scale (Pentatonic, Major, Minor), Transpose, REC, Save it, Scan another |
-| Library | Export PDF (disegni con suoni, solo disegni, solo suoni), filtri per data (All, Last 7 days, Older, calendario mensile con puntini) e mood (Happy, Calm, Sad, Excited), scheda con Play, Share, Delete |
+| Onboarding (3 passi) | Benvenuto "Draw it. Hear it." con volti naïf, consenso dei genitori che blocca l'avanzamento, come funziona. Si rivede da Profilo → Replay |
+| Home | Riquadro di attesa, *Scan the drawing* e *Use phone camera instead*, linea che scorre durante la scansione. Dopo: melodia letta, colori (5 strumenti) e forme (4 percussioni) accesi o spenti, drum matrix a 8 passi, Preview and play, Speed, Scale (Pentatonic, Major, Minor), Transpose, REC, Save it, Scan another |
+| Library | Pulsante All e due menu a tendina (dropdown) When e Mood, filtri attivi come tag rimovibili, calendario mensile con puntini, scheda con Play, Share, Delete, Export PDF in fondo |
 | Report | Selettore dei bambini e tre grafici: melodie per mese, varietà di suoni, uso dei 5 strumenti |
-| Profile | Account, cartelle dei bambini, gruppi da 3 per il foglio condiviso |
-| Settings | Liste raggruppate stile iPhone: dispositivo, privacy, lingua EN/IT e suono, aiuto |
+| Profile (icona in alto a destra) | Account, cartelle dei bambini, gruppi da 3 e impostazioni: lingua EN/IT, consenso dei genitori, aiuto, rivedi l'introduzione |
 
 ## Regole del disegno
 
@@ -51,3 +50,7 @@ Settings → Pages → Source: *Deploy from a branch* → Branch `main`, cartell
 ## Crediti
 
 Lettura del disegno e campioni audio dal repository [tobiaseu/lettore-disegni](https://github.com/tobiaseu/lettore-disegni). Font Gochi Hand (Huerta Tipográfica) e Inter (Rasmus Andersson), licenza SIL OFL. Riferimenti visivi: poster IKEA a pastello a cera e locandina NoART.
+
+## Regole di interfaccia
+
+Linee nere dritte; il segno a mano solo nei titoli di pagina e dei grafici. Tab bar con 3 voci (Library, Home, Report). CTA primaria piena, secondaria con bordo, terziaria come link. Colore mai come unico segnale (ogni lettura ha anche il testo "found / not found"). Bersagli di almeno 48 punti, contrasto del testo almeno 4.5:1, errori accanto al campo, conferma prima di eliminare. Il volume si regola con i tasti del telefono.
