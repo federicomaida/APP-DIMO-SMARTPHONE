@@ -4,7 +4,7 @@
 Uso:  python3 tools/prepara_campioni.py <cartella campioni del repo lettore-disegni>
 
 Per tenere l'app leggera prende una nota ogni 3 semitoni (l'app sposta le altre di massimo 1 semitono e mezzo),
-in mono a 22050 Hz, 16 bit. Scrive assets/samples/<strumento>.bin e src/audio/sampleMap.ts."""
+in mono a 22050 Hz, 16 bit. Scrive assets/samples/<strumento>.bin (per la web app vanno poi avvolti in un WAV da 44 byte di intestazione) e src/audio/sampleMap.ts."""
 import json, os, subprocess, sys
 import numpy as np
 

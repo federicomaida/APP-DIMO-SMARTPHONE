@@ -25,9 +25,9 @@ export function applyVolume() {
 export function loadBank() {
   if (!bankP) {
     bankP = Promise.all(FILES.map(async (k) => {
-      const r = await fetch(`assets/samples/${k}.bin`);
+      const r = await fetch(`assets/samples/${k}.wav`);
       if (!r.ok) throw new Error('sound ' + k);
-      return [k, new Int16Array(await r.arrayBuffer())];
+      return [k, new Int16Array((await r.arrayBuffer()).slice(44))]; // WAV mono 16 bit: salto l'intestazione di 44 byte
     })).then(Object.fromEntries);
     bankP.catch(() => { bankP = null; });
   }

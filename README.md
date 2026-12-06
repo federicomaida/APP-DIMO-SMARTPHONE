@@ -36,7 +36,7 @@ js/store.js           dati salvati solo sul telefono (localStorage + IndexedDB)
 js/i18n.js            testi inglese/italiano
 js/dimo-core.js       lettura della foto e calcolo del suono (compilato da core/)
 core/*.ts             sorgente TypeScript: lettura di foglio, forme, matrice; mix dei campioni
-assets/samples/*.bin  suoni degli strumenti della v8 di lettore-disegni (mono, 22 050 Hz)
+assets/samples/*.wav  suoni degli strumenti della v8 di lettore-disegni (mono, 22 050 Hz)
 assets/fonts/         Gochi Hand e Inter (licenza SIL Open Font)
 ```
 
