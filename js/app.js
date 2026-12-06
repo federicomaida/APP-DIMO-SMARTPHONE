@@ -283,7 +283,7 @@ function scoreHTML(cols) {
   const strips = [1, 2, 3].map((i) => `<line x1="${(297 / 4) * i}" y1="8" x2="${(297 / 4) * i}" y2="202" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>`).join('');
   const labels = [0, 1, 2, 3].map((i) => `<text x="${(297 / 4) * i + (i ? 6 : 12)}" y="198" font-size="9" font-family="Inter, sans-serif" font-weight="600" fill="#55534e">${i + 1}/4</text>`).join('');
   return `<div class="score"><svg viewBox="0 0 297 210" role="img" aria-label="${t('scoreAlt', count)}">
-    <rect x="0" y="0" width="297" height="210" rx="16" fill="#e4e2db"/><g filter="url(#chalk)">${strips}</g>${labels}<g filter="url(#crayon)">${parts.join('')}</g>
+    <rect x="0" y="0" width="297" height="210" rx="16" fill="#ebe9e3"/><g filter="url(#chalk)">${strips}</g>${labels}<g filter="url(#crayon)">${parts.join('')}</g>
     <rect id="score-bar" x="-4" y="0" width="1.6" height="210" fill="#141414"/></svg></div>`;
 }
 /** barra che scorre e celle illuminate, senza ridisegnare la schermata */
