@@ -101,17 +101,17 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ink); s
 hr.sep { border: 0; border-top: 1px solid var(--line-soft); margin: 24px 0; }
 
 /* ---------- tab bar scura (dal riferimento): barra blu notte arrotondata in basso, icone chiare,
-   la pagina attiva è un cerchio bianco centrato dentro la barra ---------- */
+   la pagina attiva è una pillola bianca (cerchio allungato) con icona e nome ---------- */
 .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 20;
   width: calc(100% - 24px); max-width: 406px; height: 68px; padding: 0 12px; border-radius: 34px; background: #1b1a3a;
   display: flex; align-items: center; justify-content: space-around; }
-.tab { width: 56px; height: 56px; border: 0; border-radius: 50%; background: transparent; color: #c9c8de;
+.tab { width: 64px; height: 56px; border: 0; border-radius: 28px; background: transparent; color: #c9c8de;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 11px/1 var(--sans);
   transition: transform .2s ease, background-color .2s ease; }
 .tab .ico { display: grid; place-items: center; }
 .tab .ico svg { width: 24px; height: 24px; stroke: #c9c8de; }
-.tab[aria-current="page"] { background: var(--white); color: var(--ink); font-weight: 800; width: 56px; height: 56px; }
-.tab[aria-current="page"] .ico svg { stroke: var(--ink); width: 26px; height: 26px; }
+.tab[aria-current="page"] { background: var(--white); color: var(--ink); font-weight: 800; width: auto; min-width: 124px; height: 48px; border-radius: 24px; flex-direction: row; gap: 8px; padding: 0 18px; font-size: 15px; }
+.tab[aria-current="page"] .ico svg { stroke: var(--ink); width: 24px; height: 24px; }
 .tab .lbl { white-space: nowrap; }
 .tab:active { transform: scale(0.94); }
 .tab:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
@@ -387,3 +387,28 @@ button.list-row:active { background: var(--fill); }
 .pick-panel > * { min-width: 0; }
 .pick-panel .section-head { margin: 0; }
 .pick-panel .sel-info { margin-top: 4px; padding: 12px 14px; border-radius: var(--r); background: var(--fill); }
+
+/* ---------- stati di tutti i pulsanti: over (passaggio del mouse) e push (pressione) ---------- */
+button, .chip, .btn, .link { transition: background-color .12s ease, color .12s ease, transform .08s ease, border-color .12s ease; }
+@media (hover: hover) {
+  .btn:not(.primary):not([disabled]):hover, .chip:hover, .dd-btn:hover, .option:hover, .item-main:hover, .export-btn:hover,
+  button.list-row:hover, .how-btn:not([disabled]):hover, .check:hover, .cell:hover .box, .seg button:not([aria-checked="true"]):not([aria-pressed="true"]):hover,
+  .day:hover, .hs-arrow:hover, .icon-btn:hover, .logo-btn:hover, .avatar-btn:hover, .tag button:hover { background-color: #efede8; }
+  .chip[aria-pressed="true"]:hover, .dd-btn.active:hover, .btn.on:hover { background-color: #ffc400; }
+  .btn.primary:not([disabled]):hover { background-color: #3a3936; }
+  .btn.danger:not([disabled]):hover { background-color: #fbeceb; }
+  .link:hover { text-decoration-thickness: 3px; }
+  .tab:not([aria-current="page"]):hover { background-color: rgba(255,255,255,0.14); color: #fff; }
+  .tab:not([aria-current="page"]):hover .ico svg { stroke: #fff; }
+  .tab[aria-current="page"]:hover { background-color: #f1f0ec; }
+}
+.btn:not([disabled]):active, .chip:active, .dd-btn:active, .option:active, .item-main:active, .export-btn:active, button.list-row:active,
+.how-btn:not([disabled]):active, .check:active, .seg button:active, .day:active, .hs-arrow:active, .icon-btn:active, .logo-btn:active,
+.avatar-btn:active, .tag button:active, .link:active, .cell:active .box { transform: scale(0.96); }
+.btn:not(.primary):not([disabled]):active, .chip:not([aria-pressed="true"]):active, .dd-btn:not(.active):active, .option:active, .item-main:active,
+.export-btn:active, button.list-row:active, .how-btn:active, .check:active, .day:active, .hs-arrow:active, .icon-btn:active, .tag button:active { background-color: #e2e0da; }
+.btn.primary:not([disabled]):active { background-color: #000; transform: scale(0.97); }
+.chip[aria-pressed="true"]:active, .dd-btn.active:active { background-color: #f0b800; }
+.tab:active { transform: scale(0.94); }
+.tab:not([aria-current="page"]):active { background-color: rgba(255,255,255,0.24); }
+.tab[aria-current="page"]:active { background-color: #e2e0da; }
