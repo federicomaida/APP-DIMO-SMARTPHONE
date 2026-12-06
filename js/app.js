@@ -454,9 +454,11 @@ function accountForm() {
 // foto del bambino: se manca, avatar standard (cerchio bianco con sagoma grigia)
 const AVATAR_STD = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#5f5f5f"/><circle cx="50" cy="50" r="42" fill="#fff"/><circle cx="50" cy="35" r="14" fill="none" stroke="#5f5f5f" stroke-width="2.6"/><path d="M28 77 V71 a22 22 0 0 1 44 0 V77" fill="none" stroke="#5f5f5f" stroke-width="2.6" stroke-linecap="round"/></svg>`;
 // icona profilo: contorno esterno e sagoma con lo stesso spessore
-const PROFILE_ICON = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#5f5f5f" stroke-width="6"/><circle cx="50" cy="37" r="14" fill="none" stroke="#5f5f5f" stroke-width="6"/><path d="M27 80 V72 a23 23 0 0 1 46 0 V80" fill="none" stroke="#5f5f5f" stroke-width="6" stroke-linecap="round"/></svg>`;
+// sw = spessore delle linee (in unità su 100): uguale per cerchio, testa e spalle
+const personIcon = (sw = 6) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${50 - sw / 2 - 1}" fill="#fff" stroke="#5f5f5f" stroke-width="${sw}"/><circle cx="50" cy="37" r="14" fill="none" stroke="#5f5f5f" stroke-width="${sw}"/><path d="M27 80 V72 a23 23 0 0 1 46 0 V80" fill="none" stroke="#5f5f5f" stroke-width="${sw}" stroke-linecap="round"/></svg>`;
+const PROFILE_ICON = personIcon(6);
 function kidAvatar(photo, size = 56, name = '') {
-  return `<span class="kid-av" style="--s:${size}px">${photo ? `<img src="${photo}" alt="${esc(name)}">` : AVATAR_STD}</span>`;
+  return `<span class="kid-av" style="--s:${size}px">${photo ? `<img src="${photo}" alt="${esc(name)}">` : personIcon(+(Math.max(2.4, size * 0.028) / size * 100).toFixed(2))}</span>`;
 }
 function resizePhoto(file, max = 320) {
   return new Promise((ok, ko) => {

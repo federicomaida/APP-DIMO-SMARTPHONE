@@ -462,3 +462,5 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .pen-badge svg { width: 18px; height: 18px; }
 .photo-edit:hover .pen-badge { background: #efede8; }
 .photo-edit:active { transform: scale(0.97); }
+/* avatar standard dei bambini: stesso stile dell'icona profilo, sfondo bianco */
+.kid-av:has(svg) { background: none; }
