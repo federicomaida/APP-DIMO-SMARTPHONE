@@ -101,20 +101,19 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ink); s
 hr.sep { border: 0; border-top: 1px solid var(--line-soft); margin: 24px 0; }
 
 /* ---------- tab bar scura (dal riferimento): barra blu notte arrotondata in basso, icone chiare,
-   la pagina attiva è un cerchio bianco che sporge un po' dalla barra ---------- */
+   la pagina attiva è un cerchio bianco centrato dentro la barra ---------- */
 .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 20;
   width: calc(100% - 24px); max-width: 406px; height: 68px; padding: 0 12px; border-radius: 34px; background: #1b1a3a;
   display: flex; align-items: center; justify-content: space-around; }
-.tab { width: 64px; height: 64px; border: 0; border-radius: 50%; background: transparent; color: #c9c8de;
+.tab { width: 56px; height: 56px; border: 0; border-radius: 50%; background: transparent; color: #c9c8de;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 600 11px/1 var(--sans);
   transition: transform .2s ease, background-color .2s ease; }
 .tab .ico { display: grid; place-items: center; }
 .tab .ico svg { width: 24px; height: 24px; stroke: #c9c8de; }
-.tab[aria-current="page"] { background: var(--white); color: var(--ink); font-weight: 800; transform: translateY(-14px); border: 3px solid #1b1a3a; width: 68px; height: 68px; }
+.tab[aria-current="page"] { background: var(--white); color: var(--ink); font-weight: 800; width: 56px; height: 56px; }
 .tab[aria-current="page"] .ico svg { stroke: var(--ink); width: 26px; height: 26px; }
 .tab .lbl { white-space: nowrap; }
 .tab:active { transform: scale(0.94); }
-.tab[aria-current="page"]:active { transform: translateY(-14px) scale(0.96); }
 .tab:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
 /* ---------- Home ---------- */
