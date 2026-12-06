@@ -265,3 +265,42 @@ export function hBarChart(rows, { label = '' } = {}) {
   return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${rows.map((x) => `${x.label} ${x.value}`).join(', ')}">${body}</svg>`;
 }
 
+
+// ---------------------------------------------------------------- avatar a matita: tratti ripassati, pastello nero su foglio
+function catmull(pts, closed = false) {
+  const p = closed ? [pts[pts.length - 1], ...pts, pts[0], pts[1]] : [pts[0], ...pts, pts[pts.length - 1]];
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 1; i < p.length - 2; i++) {
+    const [p0, p1, p2, p3] = [p[i - 1], p[i], p[i + 1], p[i + 2]];
+    d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function sketchRing(r, cx, cy, rad, passes, wob) {
+  let d = '';
+  for (let k = 0; k < passes; k++) {
+    const a0 = r() * Math.PI * 2, sweep = Math.PI * 2 + 0.25 + r() * 0.35, n = 26, ph = r() * 6, amp = rad * wob * (0.6 + r() * 0.8), off = (r() - 0.5) * rad * 0.07;
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (sweep * i) / n, rr = rad + off + Math.sin(a * 2 + ph) * amp + (r() - 0.5) * amp * 0.6;
+      pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+    }
+    d += catmull(pts);
+  }
+  return d;
+}
+function sketchLine(r, base, passes, j) {
+  let d = '';
+  for (let k = 0; k < passes; k++) d += catmull(base.map(([x, y]) => [x + (r() - 0.5) * j, y + (r() - 0.5) * j]));
+  return d;
+}
+/** Icona persona disegnata a mano. sw = spessore del tratto in unità su 100. */
+export function personSketch(seed = 7, sw = 3.4) {
+  const r = rng(seed);
+  const outer = sketchRing(r, 50, 50, 43, 5, 0.03);
+  const head = sketchRing(r, 50, 37, 14.5, 3, 0.05);
+  const body = sketchLine(r, [[21, 72], [27, 63], [36, 58.5], [50, 57.5], [64, 58.5], [73, 63], [79, 72]], 4, 3.2);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#fff"/>
+    <g filter="url(#pencil)" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="${outer}"/><path d="${head}"/><path d="${body}"/></g></svg>`;
+}

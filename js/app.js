@@ -5,7 +5,7 @@
 import { analyze, STEPS } from './dimo-core.js';
 import { t, setLang, getLang } from './i18n.js';
 import { db, persist, uid, MOODS, putRec, getRec, delRec, childById, groupById, melodiesOf, whoLabel } from './store.js';
-import { icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
+import { personSketch, hash, icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
 import * as audio from './audio.js';
 
 const $app = document.getElementById('app');
@@ -477,9 +477,9 @@ const AVATAR_STD = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50
 // icona profilo: contorno esterno e sagoma con lo stesso spessore
 // sw = spessore delle linee (in unità su 100): uguale per cerchio, testa e spalle
 const personIcon = (sw = 6) => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${50 - sw / 2 - 1}" fill="#fff" stroke="#5f5f5f" stroke-width="${sw}"/><circle cx="50" cy="37" r="14" fill="none" stroke="#5f5f5f" stroke-width="${sw}"/><path d="M27 80 V72 a23 23 0 0 1 46 0 V80" fill="none" stroke="#5f5f5f" stroke-width="${sw}" stroke-linecap="round"/></svg>`;
-const PROFILE_ICON = personIcon(6);
+const PROFILE_ICON = personSketch(7, 3.6);
 function kidAvatar(photo, size = 56, name = '') {
-  return `<span class="kid-av" style="--s:${size}px">${photo ? `<img src="${photo}" alt="${esc(name)}">` : personIcon(+(Math.max(2.4, size * 0.028) / size * 100).toFixed(2))}</span>`;
+  return `<span class="kid-av" style="--s:${size}px">${photo ? `<img src="${photo}" alt="${esc(name)}">` : personSketch(hash(name || 'x'), size > 80 ? 2.2 : 3.4)}</span>`;
 }
 function resizePhoto(file, max = 320) {
   return new Promise((ok, ko) => {

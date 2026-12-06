@@ -35,6 +35,14 @@
         <feComposite in="rough" in2="holes" operator="in"/>
       </filter>
       <!-- grana della carta sotto il pastello: piccoli puntini bianchi tra i tratti -->
+      <!-- pastello nero su foglio per gli avatar -->
+      <filter id="pencil" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="4" result="w"/>
+        <feDisplacementMap in="SourceGraphic" in2="w" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="r"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="21" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.0 1.4" result="h"/>
+        <feComposite in="r" in2="h" operator="in"/>
+      </filter>
       <filter id="grain" x="-5%" y="-5%" width="110%" height="110%">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="12" result="g"/>
         <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.55" result="h"/>
