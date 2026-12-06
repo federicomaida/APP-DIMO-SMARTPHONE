@@ -2,6 +2,7 @@
 const EN = {
   tabHome: 'Home', tabLibrary: 'Library', tabReport: 'Report',
   profileBtn: 'Profile and settings', goHome: 'DIMO, go to Home and scan', scrollL: 'Scroll left', scrollR: 'Scroll right',
+  searchKid: 'Search a child', searchGroup: 'Search a group', clearSearch: 'Clear search', noMatch: 'No names match. Try another spelling.',
   chooseChild: 'Choose a child folder', chooseGroup: 'Choose a group', nKids: (n) => `${n} ${n === 1 ? 'child' : 'children'}`, nGroups: (n) => `${n} ${n === 1 ? 'group' : 'groups'}`,
   goStep: (n) => `Go to step ${n}`, noGroups: 'No groups yet. Tap New group.', edit: 'Edit', helpSub: 'How DIMO reads a drawing', exportHint: 'Choose “Save as PDF” to download it.',
   scoreTitle: 'Score', scoreHint: 'Dots are short notes, long shapes are long notes. Drums play too.', scoreAlt: (n) => `Score in 4 quarters with ${n} notes`, photoTitle: 'Your drawing',
@@ -61,6 +62,7 @@ const EN = {
 const IT = {
   tabHome: 'Home', tabLibrary: 'Libreria', tabReport: 'Report',
   profileBtn: 'Profilo e impostazioni', goHome: 'DIMO, torna alla Home per scansionare', scrollL: 'Scorri a sinistra', scrollR: 'Scorri a destra',
+  searchKid: 'Cerca un bambino', searchGroup: 'Cerca un gruppo', clearSearch: 'Cancella la ricerca', noMatch: 'Nessun nome corrisponde. Prova a scriverlo diversamente.',
   chooseChild: 'Scegli la cartella di un bambino', chooseGroup: 'Scegli un gruppo', nKids: (n) => `${n} ${n === 1 ? 'bambino' : 'bambini'}`, nGroups: (n) => `${n} ${n === 1 ? 'gruppo' : 'gruppi'}`,
   goStep: (n) => `Vai al punto ${n}`, noGroups: 'Ancora nessun gruppo. Tocca Nuovo gruppo.', edit: 'Modifica', helpSub: 'Come DIMO legge un disegno', exportHint: 'Scegli “Salva come PDF” per scaricarlo.',
   scoreTitle: 'Spartito', scoreHint: 'I pallini sono note brevi, le forme lunghe note lunghe. Suona anche la batteria.', scoreAlt: (n) => `Spartito in 4 quarti con ${n} note`, photoTitle: 'Il tuo disegno',

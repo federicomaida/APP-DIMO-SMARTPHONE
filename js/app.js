@@ -66,7 +66,7 @@ function setupScrollers() {
 function go(fn) { fn(); render(); window.scrollTo(0, 0); }
 
 /** Schizzi grandi ai bordi che escono in parte dallo schermo (come i volti della locandina NoART).
- *  Si affacciano dal bordo per circa un terzo: toccano appena i bordi dei contenuti e lasciano libero il centro. [schizzo, lato, distanza dall'alto, dimensione, rotazione] */
+ *  Stanno sempre sullo sfondo: card, grafici, liste e testi li coprono, si vedono solo nei margini e negli spazi vuoti. [schizzo, lato, distanza dall'alto, dimensione, rotazione] */
 const EDGE = {
   home: [['notes', 'r', 150, 130, 14], ['sun', 'l', 600, 130, -10], ['buddy', 'r', 630, 130, 8]],
   result: [['squiggle', 'r', 300, 130, -14], ['star', 'l', 820, 126, 16], ['flower', 'r', 1350, 130, 10], ['smiley', 'l', 1900, 122, -8]],
@@ -377,12 +377,18 @@ function report() {
   const tabs = `<div class="seg" role="tablist" aria-label="${t('repTitle')}">
       <button role="tab" aria-selected="${isKids}" aria-pressed="${isKids}" data-a="rep-view" data-k="children">${t('childrenTitle')}</button>
       <button role="tab" aria-selected="${!isKids}" aria-pressed="${!isKids}" data-a="rep-view" data-k="groups">${t('groupsTitle')}</button></div>`;
-  const chips = list.map((x) => `<button class="chip" role="radio" aria-checked="${x.id === selId}" aria-pressed="${x.id === selId}" data-a="rep-pick" data-id="${x.id}">${esc(x.name)}</button>`).join('')
+  const q = (R.q || '').trim().toLowerCase();
+  const chips = list.map((x) => `<button class="chip" ${q && !x.name.toLowerCase().includes(q) ? 'hidden' : ''} data-name="${esc(x.name.toLowerCase())}" role="radio" aria-checked="${x.id === selId}" aria-pressed="${x.id === selId}" data-a="rep-pick" data-id="${x.id}">${esc(x.name)}</button>`).join('')
     + `<button class="chip add" data-a="${isKids ? 'child-new' : 'group-new'}">${icon('plus')}${isKids ? t('addChild') : t('newGroup')}</button>`;
   // i nomi vanno a capo quando finisce lo spazio (niente scorrimento orizzontale)
-  const scroller = `<div class="pick" role="radiogroup" aria-label="${isKids ? t('childLbl') : t('groupTitle')}">${chips}</div>`;
+  const noMatch = `<p class="small" id="rep-nomatch" ${q && !list.some((x) => x.name.toLowerCase().includes(q)) ? '' : 'hidden'}>${t('noMatch')}</p>`;
+  const scroller = `<div class="pick" role="radiogroup" aria-label="${isKids ? t('childLbl') : t('groupTitle')}">${chips}</div>${noMatch}`;
+  const search = `<div class="search" role="search">
+      ${icon('search')}<label class="vh" for="rep-q">${isKids ? t('searchKid') : t('searchGroup')}</label>
+      <input id="rep-q" class="search-in" type="search" autocomplete="off" placeholder="${isKids ? t('searchKid') : t('searchGroup')}" value="${esc(R.q || '')}" data-a="rep-q">
+      <button class="search-x" data-a="rep-q-clear" aria-label="${t('clearSearch')}" ${R.q ? '' : 'hidden'}>${icon('close')}</button></div>`;
   const pickHead = `<div class="section-head"><h2 class="label" id="pick-h">${isKids ? t('chooseChild') : t('chooseGroup')}</h2><span class="small">${isKids ? t('nKids', list.length) : t('nGroups', list.length)}</span></div>`;
-  if (!selId) return `${head}<div class="stack-24">${tabs}<section class="pick-panel" aria-labelledby="pick-h">${pickHead}${scroller}</section><div class="empty">${emptyArt(5)}<p class="lead">${isKids ? t('noChildren') : t('noGroups')}</p></div></div>`;
+  if (!selId) return `${head}<div class="stack-24">${tabs}${search}<section class="pick-panel" aria-labelledby="pick-h">${pickHead}${scroller}</section><div class="empty">${emptyArt(5)}<p class="lead">${isKids ? t('noChildren') : t('noGroups')}</p></div></div>`;
 
   const sel = isKids ? childById(selId) : groupById(selId);
   const ms = isKids ? melodiesOf(selId) : db.melodies.filter((m) => m.groupId === selId);
@@ -401,6 +407,7 @@ function report() {
   const labels = months.map(([, mo]) => t('months')[mo]);
   return `${head}<div class="stack-24">
     ${tabs}
+    ${search}
     <section class="pick-panel" aria-labelledby="pick-h">
       ${pickHead}
       ${scroller}
@@ -670,7 +677,8 @@ document.addEventListener('click', async (e) => {
     // navigazione
     case 'tab': audio.stop(); S.playPos = -1; go(() => { S.tab = k; S.profile = false; S.sub = null; S.openDD = null; }); break;
     case 'export-one': { const m = db.melodies.find((x) => x.id === id); if (m) exportOne(m); break; }
-    case 'rep-view': S.rep.view = k; repScroll = 0; S.focus = `[data-a="rep-view"][data-k="${k}"]`; render(); break;
+    case 'rep-q-clear': S.rep.q = ''; S.focus = '#rep-q'; render(); break;
+    case 'rep-view': S.rep.q = ''; S.rep.view = k; repScroll = 0; S.focus = `[data-a="rep-view"][data-k="${k}"]`; render(); break;
     case 'rep-pick': if (S.rep.view === 'children') S.rep.childId = id; else S.rep.groupId = id; S.focus = `[data-a="rep-pick"][data-id="${id}"]`; render(); break;
     case 'go-home': audio.stop(); S.playPos = -1; go(() => { S.tab = 'home'; S.profile = false; S.sub = null; S.replay = false; S.openDD = null; Object.assign(H, { phase: 'idle', reading: null, rec: null, recording: false, savedId: null }); }); break;
     case 'open-profile': audio.stop(); S.playPos = -1; go(() => { S.profile = true; S.sub = null; }); break;
@@ -753,6 +761,13 @@ const val = (id) => document.getElementById(id)?.value ?? '';
 
 document.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.dataset.a === 'rep-q') {
+    // filtro dal vivo, senza ridisegnare la pagina (così la tastiera resta aperta)
+    S.rep.q = el.value; const q = el.value.trim().toLowerCase(); let any = false;
+    document.querySelectorAll('.pick [data-name]').forEach((c) => { const ok = !q || c.dataset.name.includes(q); c.hidden = !ok; any = any || ok; });
+    document.getElementById('rep-nomatch').hidden = any || !q;
+    el.parentElement.querySelector('.search-x').hidden = !el.value;
+  }
   if (el.dataset.a === 'bpm') {
     S.home.params.bpm = +el.value; S.home.savedId = null;
     el.style.setProperty('--pct', `${((el.value - 60) / 100) * 100}%`);

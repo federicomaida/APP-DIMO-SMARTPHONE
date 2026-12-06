@@ -421,6 +421,19 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .doodle { flex: none; pointer-events: none; display: block; }
 .page-head .doodle { margin-right: 4px; }
 
-/* schizzi ai bordi: si affacciano dallo schermo per circa un terzo, sopra ai contenuti ma senza bloccare i tocchi */
+/* schizzi ai bordi: sempre sullo sfondo, metà fuori dallo schermo */
 .screen { position: relative; }
-.edge-doodles { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.edge-doodles { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.screen > *:not(.edge-doodles):not(.appbar) { position: relative; z-index: 1; }
+/* i contenuti hanno fondo bianco pieno, così gli schizzi restano dietro e non si vedono attraverso */
+:where(.card, .chart-card, .group, .item, .pick-panel, .search, .photo-frame, .score, .melody-frame, .read-item, .seg) { background-color: var(--white); }
+
+/* search bar (Report) */
+.search { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 6px 0 14px; border: 2px solid var(--ink); border-radius: 24px; background: var(--white); }
+.search:focus-within { outline: 3px solid var(--yellow); outline-offset: 0; }
+.search > svg.i { width: 20px; height: 20px; }
+.search-in { flex: 1; min-width: 0; border: 0; background: none; font: 500 16px var(--sans); height: 44px; outline: none; }
+.search-in::-webkit-search-cancel-button { display: none; }
+.search-x { width: 36px; height: 36px; border: 0; border-radius: 18px; background: var(--fill); display: grid; place-items: center; }
+.search-x[hidden] { display: none; }
+.chip[hidden] { display: none; }
