@@ -39,7 +39,7 @@ function render() {
   else if (S.profile) body = profile();
   else body = { home, library, report }[S.tab]();
   const page = S.sub ? 'sub' : S.profile ? 'profile' : S.tab === 'home' && S.home.phase === 'result' ? 'result' : S.tab;
-  $app.innerHTML = `<main class="screen${page === 'home' ? ' fit' : ''}" id="main">${edgeDoodles(page)}${body}</main>${tabbar()}`;
+  $app.innerHTML = `<main class="screen${page === 'home' ? ' fit' : ''}" id="main">${body}</main>${tabbar()}`;
   afterRender();
 }
 function afterRender() {
