@@ -186,6 +186,10 @@ function homeResult() {
     <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
     <div class="stack-32" style="margin-top:16px">
+      <section class="stack" aria-labelledby="h-matrix">
+        <h2 class="h2" id="h-matrix">${t('matrixTitle')}</h2>
+        ${matrixHTML(H.grid)}
+      </section>
       <section class="stack" aria-labelledby="h-photo">
         <h2 class="h2" id="h-photo">${t('photoTitle')}</h2>
         <div class="photo-frame">${R.thumb ? `<img src="${R.thumb}" alt="${t('melodyAlt', notes)}">` : thumbHTML({ id: 'x', cols: R.cols, grid: H.grid })}</div>
@@ -195,7 +199,6 @@ function homeResult() {
         ${scoreHTML(R.cols)}
         <div class="axis-hint" aria-hidden="true"><span>${t('timeLbl')}</span><span>${t('highLbl')}</span></div>
         <button class="btn primary" data-a="preview" aria-pressed="${playing}">${icon(playing ? 'stop' : 'play')}<span>${playing ? t('stopPlay') : t('play')}</span></button>
-        <p class="hint">${icon('info')}${t('scoreHint')}</p>
       </section>
 
       <section class="stack" aria-labelledby="h-sound">
@@ -255,6 +258,13 @@ function scoreHTML(cols) {
     <rect id="score-bar" x="-4" y="0" width="1.6" height="210" fill="#141414"/></svg></div>`;
 }
 /** barra che scorre e celle illuminate, senza ridisegnare la schermata */
+function matrixHTML(grid) {
+  const steps = Array.from({ length: STEPS }, (_, s) => `<span class="${s % 4 === 0 ? 'beat' : ''}">${s + 1}</span>`).join('');
+  const lanes = grid.map((row, r) => `<div class="lane" role="group" aria-label="${t('drums')[r]}"><div class="lane-name" aria-hidden="true">${shape(r, { fill: 'var(--ink)', sw: 2 })}${t('drums')[r]}</div>
+    <div class="cells">${row.map((on, s) => `<button class="cell ${on ? 'on' : ''} ${s % 4 === 0 ? 'beat' : ''}" data-a="cell" data-r="${r}" data-s="${s}" role="switch" aria-checked="${on}" aria-label="${t('drums')[r]}, ${t('stepLbl')} ${s + 1}">
+      <span class="box">${on ? shape(r, { fill: 'var(--ink)', sw: 2 }) : ''}</span></button>`).join('')}</div></div>`).join('');
+  return `<div class="matrix"><div class="steps" aria-hidden="true">${steps}</div><div class="grid-wrap">${lanes}<div class="playbar" id="playbar" style="left:-10px"></div></div></div>`;
+}
 function updatePlayUI() {
   const pos = S.playPos;
   const bar = document.getElementById('playbar');

@@ -464,3 +464,8 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .photo-edit:active { transform: scale(0.97); }
 /* avatar standard dei bambini: stesso stile dell'icona profilo, sfondo bianco */
 .kid-av:has(svg) { background: none; }
+/* drum matrix nella schermata del risultato: allineata ai margini della pagina */
+.matrix { margin: 0; }
+.matrix .steps, .matrix .cells { padding: 0; }
+.matrix .lane-name { padding: 0 0 4px; }
+.matrix .grid-wrap { overflow: hidden; }
