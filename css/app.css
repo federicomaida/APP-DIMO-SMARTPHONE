@@ -491,3 +491,8 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .sub-group + .sub-group { margin-top: 12px; }
 .sub-h { color: var(--ink-2); }
 [aria-labelledby="h-music"] > .h2 { margin-bottom: 4px; }
+/* icone a pastello */
+svg.si { width: 26px; height: 26px; flex: none; display: block; }
+.tab .ico svg.si { width: 28px; height: 28px; }
+.tab[aria-current="page"] .ico svg.si { width: 30px; height: 30px; }
+.h2 svg.si { width: 28px; height: 28px; }

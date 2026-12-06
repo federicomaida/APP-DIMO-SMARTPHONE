@@ -304,3 +304,31 @@ export function personSketch(seed = 7, sw = 3.4) {
     <g filter="url(#pencil)" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
     <path d="${outer}"/><path d="${head}"/><path d="${body}"/></g></svg>`;
 }
+
+// ---------------------------------------------------------------- icone a pastello (tab bar e impostazioni)
+const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]];
+function gearPts() {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = (i * Math.PI) / 3 - Math.PI / 2, w = 0.27, v = 0.26;
+    for (const [da, rr] of [[-w - v, 14.5], [-w, 15], [-w * 0.9, 20.5], [w * 0.9, 20.5], [w, 15]]) pts.push([24 + Math.cos(a + da) * rr, 24 + Math.sin(a + da) * rr]);
+  }
+  pts.push(pts[0]);
+  return pts;
+}
+const SKETCH = {
+  home: () => [[[6, 23], [24, 7.5], [42, 23]], [[11, 19.5], [11, 41], [37, 41], [37, 19.5]], [[20, 41], [20, 30], [28, 30], [28, 41]]],
+  library: () => [[[5.5, 12], [17, 12], [21, 16], [42.5, 16], [42.5, 39], [5.5, 39], [5.5, 12]], [[9, 20.5], [39, 20.5]],
+    [[28.5, 33.5], [28.5, 23.5], [34.5, 26.5]], 'ring:25:33.8:3.6'],
+  report: () => [[[5, 42], [43, 42]], rect(9, 32, 15, 42), rect(20, 27, 26, 42), rect(31, 21, 37, 42), [[7, 25], [16, 17.5], [20.5, 21], [36, 8]], [[29.5, 8.2], [36.5, 7.5], [35.8, 14.5]]],
+  settings: () => [gearPts(), 'ring:24:24:6.2'],
+};
+export function sketchIcon(name, { seed = 3, sw = 3.4, passes = 2, cls = '' } = {}) {
+  const r = rng(seed + name.length * 17);
+  let d = '';
+  for (const part of SKETCH[name]()) {
+    if (typeof part === 'string') { const [, x, y, rad] = part.split(':').map(Number); d += sketchRing(r, x, y, rad, passes, 0.06); continue; }
+    for (let k = 0; k < passes; k++) d += part.map(([x, y], i) => `${i ? 'L' : 'M'}${(x + (r() - 0.5) * 1.3).toFixed(1)} ${(y + (r() - 0.5) * 1.3).toFixed(1)}`).join('');
+  }
+  return `<svg class="si ${cls}" viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#pencil)" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g></svg>`;
+}

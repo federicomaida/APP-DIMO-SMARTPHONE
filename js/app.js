@@ -5,7 +5,7 @@
 import { analyze, STEPS } from './dimo-core.js';
 import { t, setLang, getLang } from './i18n.js';
 import { db, persist, uid, MOODS, putRec, getRec, delRec, childById, groupById, melodiesOf, whoLabel } from './store.js';
-import { personSketch, hash, icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
+import { sketchIcon, personSketch, hash, icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
 import * as audio from './audio.js';
 
 const $app = document.getElementById('app');
@@ -94,7 +94,7 @@ function tabbar() {
   const tabs = [['home', 'home', 'tabHome'], ['library', 'library', 'tabLibrary'], ['report', 'report', 'tabReport']];
   return `<nav class="tabbar" aria-label="Main">${tabs.map(([k, ic, lb]) => `
     <button class="tab" data-a="tab" data-k="${k}" aria-label="${t(lb)}" ${!S.profile && !S.sub && S.tab === k ? 'aria-current="page"' : ''}>
-      <span class="ico">${icon(ic)}</span><span class="lbl">${t(lb)}</span></button>`).join('')}</nav>`;
+      <span class="ico">${sketchIcon(ic)}</span><span class="lbl">${t(lb)}</span></button>`).join('')}</nav>`;
 }
 
 // ================================================================ onboarding (3 passi, tutti con i volti naïf)
@@ -452,7 +452,7 @@ function profile() {
         <div class="grow"><p class="h2">${esc(a.name)}</p><p class="small">${esc(a.email)} · ${t('teacher')}</p></div></div>
         <button class="btn compact" style="width:100%" data-a="account-edit">${t('modify')}</button>
       </section>
-      <section class="stack-8" aria-labelledby="h-set"><h2 class="h2" id="h-set">${t('setTitle')}</h2>
+      <section class="stack-8" aria-labelledby="h-set"><h2 class="h2 row" id="h-set" style="gap:8px">${sketchIcon('settings', { sw: 3 })}${t('setTitle')}</h2>
         <div class="group">
           <div class="set-row"><span class="t" id="lang-lbl">${t('language')}</span>
             <div class="seg" style="width:132px" role="radiogroup" aria-labelledby="lang-lbl">${['en', 'it'].map((l) => `<button role="radio" aria-checked="${getLang() === l}" data-a="lang" data-k="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
