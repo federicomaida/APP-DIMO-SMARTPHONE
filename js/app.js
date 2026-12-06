@@ -161,14 +161,14 @@ function home() {
     ? `<div class="frame" aria-busy="true">${H.preview ? `<img class="drawing" src="${H.preview}" alt="">` : ''}<div class="scanline"></div>
         <div class="progress-msg" role="status"><span class="spinner" aria-hidden="true"></span>${t('scanning')}</div></div>`
     : `<div class="frame"><div class="waiting">${sketchIcon('scan', { sw: 2.6 })}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
-  return `${header(t('homeTitle'), null, doodle('star', 44, 12))}
+  return `${header(t('homeTitle'))}
     <div class="stack home-stack">
       ${box}
       <div class="actions">
         <button class="btn primary" data-a="scan-device" ${scanning ? 'disabled' : ''}>${icon('scan')}${t('scanDevice')}</button>
         <button class="btn" data-a="scan-phone" ${scanning ? 'disabled' : ''}>${icon('camera')}${t('usePhone')}</button>
       </div>
-      <div class="row between"><button class="link" data-a="help-intro">${icon('help')}${t('howLink')}</button>${doodle('squiggle', 48, -6)}</div>
+      <div class="row"><button class="link" data-a="help-intro">${icon('help')}${t('howLink')}</button></div>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     </div>`;
 }
@@ -372,7 +372,7 @@ function library() {
       <button class="export-btn" data-a="export-one" data-id="${m.id}" aria-label="${t('exportPdf')}: ${esc(m.name)}">${icon('download')}<span>PDF</span></button>
     </div>`).join('');
   const empty = `<div class="empty">${emptyArt(L.when === 'day' ? 11 : 21)}<p class="h2">${L.when === 'day' ? t('emptyDay') : db.melodies.length ? t('emptyList') : t('emptyStart')}</p><p class="small">${t('emptyHint')}</p></div>`;
-  return `${header(t('libTitle'), null, doodle('flower', 48, -10))}
+  return `${header(t('libTitle'))}
     <div class="stack">
       <div class="filterbar" role="group" aria-label="Filters">
         <button class="chip" data-a="lib-all" aria-pressed="${noFilter}">${t('all')}</button>
@@ -445,7 +445,7 @@ function report() {
 const sw = (a, on, label) => `<label class="switch"><input type="checkbox" role="switch" data-a="${a}" ${on ? 'checked' : ''} aria-label="${label}"><span class="track"></span><span class="knob"></span></label>`;
 function profile() {
   const a = db.account, st = db.settings;
-  return `${header(t('profTitle'), 'close-profile', doodle('heart', 38, 10))}
+  return `${header(t('profTitle'), 'close-profile')}
     <div class="stack-32">
       <section class="card stack">
         <div class="row" style="gap:12px"><span class="kid-av av-top" style="--s:56px" aria-hidden="true">${PROFILE_ICON}</span>
