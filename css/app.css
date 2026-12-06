@@ -499,3 +499,5 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .frame .waiting svg.si { width: 72px; height: 72px; }
 .screen.fit { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px); }
 .frame .waiting svg.si { width: 88px; height: 88px; }
+/* se lo schermo è molto basso, la Home può scorrere: i pulsanti non finiscono mai sotto la barra */
+.screen.fit { overflow-y: auto; }
