@@ -366,7 +366,8 @@ function report() {
       <button class="hs-arrow left" data-a="hs" data-k="-1" aria-label="${t('scrollL')}" tabindex="-1">${icon('left')}</button>
       <div class="hs-track" role="radiogroup" aria-label="${isKids ? t('childLbl') : t('groupTitle')}">${chips}</div>
       <button class="hs-arrow right" data-a="hs" data-k="1" aria-label="${t('scrollR')}" tabindex="-1">${icon('right')}</button></div>`;
-  if (!selId) return `${head}<div class="stack-24">${tabs}${scroller}<div class="empty">${emptyArt(5)}<p class="lead">${isKids ? t('noChildren') : t('noGroups')}</p></div></div>`;
+  const pickHead = `<div class="section-head"><h2 class="label" id="pick-h">${isKids ? t('chooseChild') : t('chooseGroup')}</h2><span class="small">${isKids ? t('nKids', list.length) : t('nGroups', list.length)}</span></div>`;
+  if (!selId) return `${head}<div class="stack-24">${tabs}<section class="pick-panel" aria-labelledby="pick-h">${pickHead}${scroller}</section><div class="empty">${emptyArt(5)}<p class="lead">${isKids ? t('noChildren') : t('noGroups')}</p></div></div>`;
 
   const sel = isKids ? childById(selId) : groupById(selId);
   const ms = isKids ? melodiesOf(selId) : db.melodies.filter((m) => m.groupId === selId);
@@ -385,9 +386,12 @@ function report() {
   const labels = months.map(([, mo]) => t('months')[mo]);
   return `${head}<div class="stack-24">
     ${tabs}
-    ${scroller}
-    <div class="sel-info"><div class="grow"><p class="h2">${esc(sel.name)}</p><p class="small">${esc(info)}</p></div>
-      <button class="btn compact" data-a="${isKids ? 'child-edit' : 'group-edit'}" data-id="${sel.id}">${icon('edit')}${t('edit')}</button></div>
+    <section class="pick-panel" aria-labelledby="pick-h">
+      ${pickHead}
+      ${scroller}
+      <div class="sel-info"><div class="grow"><p class="h2">${esc(sel.name)}</p><p class="small">${esc(info)}</p></div>
+        <button class="btn compact" data-a="${isKids ? 'child-edit' : 'group-edit'}" data-id="${sel.id}">${icon('edit')}${t('edit')}</button></div>
+    </section>
     <section class="chart-card stack"><h2 class="chart-title">${t('perMonth')}</h2>${barChart(labels, perMonth, { label: t('perMonth') })}</section>
     <section class="chart-card stack"><h2 class="chart-title">${t('variety')}</h2>${lineChart(labels, variety, { label: t('variety') })}<p class="small">${t('varietyNote')}</p></section>
     <section class="chart-card stack"><h2 class="chart-title">${t('instUse')}</h2>${hBarChart(instUse, { label: t('instUse') })}</section>

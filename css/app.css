@@ -380,3 +380,10 @@ button.list-row:active { background: var(--fill); }
 .app-foot { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line-soft); text-align: center; display: grid; justify-items: center; gap: 6px; }
 .app-foot img { width: 72px; height: auto; }
 @media print { #print-area .p-score { margin-top: 6mm; border: 0.3mm solid #000; } #print-area .p-score svg { width: 100%; height: auto; } }
+
+/* Report: il selettore (Children / Groups) sta sopra; sotto, ben staccato, un pannello che raggruppa
+   la scelta del nome e il riepilogo di chi è selezionato */
+.pick-panel { margin-top: 32px !important; padding: 16px 0 16px; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pick-panel > * { min-width: 0; }
+.pick-panel .section-head { margin: 0; }
+.pick-panel .sel-info { margin-top: 4px; padding: 12px 14px; border-radius: var(--r); background: var(--fill); }
