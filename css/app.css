@@ -543,21 +543,43 @@ section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
 .detail .detail-thumb { border: 1px solid #e4e2dc; }
 .meta-rows dt::first-letter { text-transform: uppercase; }
 
-/* Library: niente bordi neri, solo grigi diversi tra riquadri e sfondo */
-[data-page="library"] { --g1: #e4e2db; --g2: #d8d6ce; --g3: #cdcbc3; }
-[data-page="library"] .chip, [data-page="library"] .dd-btn { border: 0; background: var(--g1); }
-[data-page="library"] .chip[aria-pressed="true"], [data-page="library"] .dd-btn.active { background: var(--yellow); }
-[data-page="library"] .dd-menu { border: 0; background: var(--white); box-shadow: 0 6px 24px rgba(20,20,20,.14), 0 0 0 1px var(--g2); }
-[data-page="library"] .tag { border: 0; }
-[data-page="library"] .item { border: 0; background: var(--g1); }
-[data-page="library"] .item .thumb { border: 0; }
-[data-page="library"] .export-btn { border-left: 2px solid var(--white); background: var(--g1); }
+
+
+/* ================= Tema grigio: niente bordi neri, solo grigi tra riquadri e sfondo ================= */
+:root { --g1: #e4e2db; --g2: #d8d6ce; --g3: #cdcbc3; }
+/* riquadri e controlli sullo sfondo bianco: grigio, senza bordo */
+.btn:not(.primary), .icon-btn.bordered, .card, .chart-card, .group, .search, .seg, .read-item, .chip, .dd-btn,
+.item, .option, .input, .check, .frame, .melody-frame, .photo-frame, .detail-thumb, .how-btn, .tag { border: 0 !important; }
+:where(.btn:not(.primary), .icon-btn.bordered, .card, .chart-card, .group, .search, .seg, .read-item, .chip, .dd-btn, .item, .option, .input, .check, .frame, .how-btn) { background-color: var(--g1) !important; }
+.chip[aria-pressed="true"], .chip[aria-checked="true"], .dd-btn.active, .tag { background-color: var(--yellow) !important; }
+.btn.danger { background-color: #f4dcd9 !important; }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--ink); color: var(--white); }
+/* controlli dentro un riquadro grigio: bianchi, per staccarsi */
+:is(.card, .chart-card, .group, .item, .check, .pick-panel .sel-info) :is(.chip:not([aria-pressed="true"]):not([aria-checked="true"]), .seg, .btn:not(.primary):not(.danger), .search, .input, .mood) { background-color: var(--white) !important; }
+.pick-panel .sel-info { background: var(--g1); }
+.export-btn { border-left: 2px solid var(--white) !important; background: var(--g1) !important; }
+.item .thumb, .detail .detail-thumb { border: 0 !important; }
+.mood { border: 0 !important; background: var(--white); }
+.dd-menu, .dialog { border: 0 !important; box-shadow: 0 8px 28px rgba(20,20,20,.16), 0 0 0 1px var(--g2); }
+.sheet { border-top: 0 !important; box-shadow: 0 -6px 28px rgba(20,20,20,.14); }
+.pen-badge { border: 0 !important; box-shadow: 0 2px 8px rgba(20,20,20,.2); }
+.switch .track { border: 0 !important; background: var(--g2) !important; }
+.check .box { border: 0 !important; background: var(--white); }
+.dots span { border: 0 !important; background: var(--g2); }
+.dots span.on { background: var(--ink); }
+.how .n, .how-btn .n { border: 0 !important; background: var(--white); }
+.how-item.now .how-btn, .how-item.done .how-btn { color: var(--ink); }
+.how-item.now .how-btn { background-color: var(--g2) !important; }
+.read-item.toggle.off { background-color: #f3f2ee !important; border: 0 !important; }
+.input:focus { outline: 3px solid var(--ink); outline-offset: 0; }
+/* hover e pressione: un grigio più scuro */
 @media (hover: hover) {
-  [data-page="library"] .chip:not([aria-pressed="true"]):hover, [data-page="library"] .dd-btn:not(.active):hover,
-  [data-page="library"] .item-main:hover { background-color: var(--g2); }
-  [data-page="library"] .export-btn:hover { background-color: var(--g2); }
+  .btn:not(.primary):not(.danger):not([disabled]):hover, .chip:not([aria-pressed="true"]):not([aria-checked="true"]):hover, .dd-btn:not(.active):hover,
+  .item-main:hover, .export-btn:hover, .option:hover, .read-item.toggle:hover, .check:hover, .how-btn:not([disabled]):hover, .icon-btn.bordered:hover { background-color: var(--g2) !important; }
+  .btn.danger:not([disabled]):hover { background-color: #efcdc9 !important; }
 }
-[data-page="library"] .item-main:active, [data-page="library"] .chip:not([aria-pressed="true"]):active,
-[data-page="library"] .dd-btn:not(.active):active { background-color: var(--g2); }
-[data-page="library"] .export-btn:active { background-color: var(--g2); }
-[data-page="library"] .item .mood { border: 0; background: var(--white); }
+.btn:not(.primary):not(.danger):not([disabled]):active, .chip:not([aria-pressed="true"]):active, .dd-btn:not(.active):active,
+.item-main:active, .export-btn:active, .option:active, .read-item.toggle:active, .check:active { background-color: var(--g3) !important; }
+.item-main { background: transparent; }
+.group .list-row, .group .set-row { background: transparent; }
+.detail .detail-thumb { box-shadow: inset 0 0 0 1px var(--g2), 0 0 0 1px var(--g2); }
