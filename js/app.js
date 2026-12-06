@@ -387,7 +387,7 @@ function library() {
 
 // ================================================================ REPORT
 function report() {
-  const head = header(t('repTitle'), null, doodle('sun', 50, 0));
+  const head = header(t('repTitle'));
   const R = S.rep, isKids = R.view === 'children';
   const list = isKids ? db.children : db.groups;
   if (isKids && !childById(R.childId)) R.childId = db.children[0]?.id ?? null;
