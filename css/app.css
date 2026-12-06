@@ -607,3 +607,5 @@ section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
 .sub-group { gap: 10px; }
 .sub-group + .sub-group { margin-top: 10px; }
 .read-gap { margin-top: 12px; }
+/* grafici del Report: grigio più leggero, sono riquadri grandi */
+.chart-card { background-color: #f7f6f3 !important; }
