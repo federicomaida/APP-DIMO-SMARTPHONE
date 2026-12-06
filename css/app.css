@@ -502,3 +502,7 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 /* se lo schermo è molto basso, la Home può scorrere: i pulsanti non finiscono mai sotto la barra */
 .screen.fit { overflow-y: auto; }
 .frame .waiting svg.si { width: 96px; height: 96px; }
+/* profilo selezionato: colori invertiti (fondo nero, tratti bianchi) */
+.avatar-btn[aria-current="page"] .av-top { box-shadow: none; }
+.avatar-btn[aria-current="page"] .av-top svg > circle { fill: #111; }
+.avatar-btn[aria-current="page"] .av-top svg g { stroke: #fff; }
