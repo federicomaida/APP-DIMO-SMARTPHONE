@@ -471,11 +471,10 @@ function childForm() {
   const id = S.sub.id, c = childById(id) || { name: '', age: 8 };
   const photo = S.sub.photo !== undefined ? S.sub.photo : c.photo || '';
   return `${header(id ? t('childTitle') : t('newChild'), 'sub-back')}<div class="stack-24">
-    <div class="photo-pick">${kidAvatar(photo, 112, c.name)}
-      <div class="photo-btns">
-        <label class="btn compact file-btn">${icon('camera')}${photo ? t('changePhoto') : t('addPhoto')}<input type="file" accept="image/*" data-a="kid-photo" class="vh"></label>
-        ${photo ? `<button class="btn compact" data-a="kid-photo-rm">${icon('trash')}${t('removePhoto')}</button>` : `<p class="small">${t('photoHint')}</p>`}
-      </div></div>
+    <div class="photo-pick">
+      <label class="photo-edit" aria-label="${photo ? t('changePhoto') : t('addPhoto')}">${kidAvatar(photo, 112, c.name)}<span class="pen-badge" aria-hidden="true">${icon('edit')}</span><input type="file" accept="image/*" data-a="kid-photo" class="vh"></label>
+      ${photo ? `<button class="btn compact" data-a="kid-photo-rm">${icon('trash')}${t('removePhoto')}</button>` : ''}
+    </div>
     ${field('f-name', t('nameLbl'), S.sub.name ?? c.name, { err: S.sub.err })}${field('f-age', t('ageLbl'), S.sub.age ?? c.age, { type: 'number' })}
     <button class="btn primary" data-a="child-save">${t('save')}</button>
     ${id ? `<button class="btn danger" data-a="child-del">${icon('trash')}${t('delChild')}</button>` : ''}</div>`;
