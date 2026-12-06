@@ -516,3 +516,14 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .lead-soft { font: 400 17px/1.4 var(--sans); color: var(--ink); margin: 0; }
 section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
 .score { border-radius: 16px; }
+
+/* colori e forme sotto Play: una sola riga ciascuno, pulsanti stretti */
+.read-row { display: grid; gap: 6px; }
+.read-row.cols5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.read-row.cols4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.read-item.toggle.mini { flex-direction: column; justify-content: center; gap: 5px; padding: 8px 2px; min-height: 84px; text-align: center; }
+.read-item.toggle.mini b { font: 700 12px/1.1 var(--sans); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.read-item.toggle.mini .sw, .read-item.toggle.mini > svg { width: 22px; height: 22px; }
+.read-item.toggle.mini .switch { width: 28px; height: 16px; border-radius: 8px; }
+.read-item.toggle.mini .switch span { top: 2.5px; left: 14.5px; width: 11px; height: 11px; }
+.read-item.toggle.mini.off .switch span { left: 2.5px; }

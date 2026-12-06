@@ -181,9 +181,8 @@ function homeResult() {
   const off = H.off || { inst: [], drum: [] };
   const toggle = (kind, k, sym, name, foundIt) => {
     const on = !off[kind].includes(k);
-    return `<button class="read-item toggle ${on ? '' : 'off'}" data-a="mute" data-kind="${kind}" data-k="${k}" aria-pressed="${on}">${sym}
-      <span class="txt"><b>${name}</b><small>${on ? t('onLbl') : t('offLbl')}${foundIt ? '' : `<span class="vh"> · ${t('notInDrawing')}</span>`}</small></span>
-      <span class="switch" aria-hidden="true"><span></span></span></button>`;
+    return `<button class="read-item toggle mini ${on ? '' : 'off'}" data-a="mute" data-kind="${kind}" data-k="${k}" aria-pressed="${on}" aria-label="${name}${foundIt ? '' : ' · ' + t('notInDrawing')}">${sym}
+      <b>${name}</b><span class="switch" aria-hidden="true"><span></span></span></button>`;
   };
   const colorItems = INST_ORDER.map((i) => toggle('inst', i, swatch(INST[i].hex, true), t('inst')[i], R.colors[i])).join('');
   const shapeItems = [0, 1, 2, 3].map((k) => toggle('drum', k, shape(k, { cls: 'sw', fill: 'var(--ink)', stroke: 'var(--ink)', sw: 2 }), t('drums')[k], R.shapeKinds[k])).join('');
@@ -204,6 +203,8 @@ function homeResult() {
         ${scoreHTML(R.cols)}
         <div class="axis-hint" aria-hidden="true"><span>${t('timeLbl')}</span><span>${t('highLbl')}</span></div>
         <button class="btn primary" data-a="preview" aria-pressed="${playing}">${icon(playing ? 'stop' : 'play')}<span>${playing ? t('stopPlay') : t('play')}</span></button>
+        <div class="sub-group read-gap"><p class="label">${t('colorsLbl')}</p><div class="read-row cols5">${colorItems}</div></div>
+        <div class="sub-group"><p class="label">${t('shapesLbl')}</p><div class="read-row cols4">${shapeItems}</div></div>
       </section>
 
       <section class="stack" aria-labelledby="h-sound">
@@ -219,12 +220,6 @@ function homeResult() {
           <button class="icon-btn bordered" data-a="tr" data-k="1" aria-label="${t('higher')}" ${p.transpose >= 6 ? 'disabled' : ''}>${icon('plus')}</button></div></div></div>
       </section>
 
-      <section class="stack" aria-labelledby="h-read">
-        <h2 class="h2" id="h-read">${t('readTitle')}</h2>
-        <p class="small" style="margin-bottom:8px">${t('muteHint')}</p>
-        <p class="label">${t('colorsLbl')}</p><div class="read-grid">${colorItems}</div>
-        <p class="label read-gap">${t('shapesLbl')}</p><div class="read-grid">${shapeItems}</div>
-      </section>
 
 
       <section class="actions">
