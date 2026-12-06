@@ -301,6 +301,7 @@ export function personSketch(seed = 7, sw = 3.4) {
   const head = sketchRing(r, 50, 37, 14.5, 3, 0.05);
   const body = sketchLine(r, [[21, 72], [27, 63], [36, 58.5], [50, 57.5], [64, 58.5], [73, 63], [79, 72]], 4, 3.2);
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#fff"/>
+    <g class="person-fill" fill="none"><circle cx="50" cy="37" r="14.5"/><path d="M21 72 C27 62 38 58 50 58 C62 58 73 62 79 72 A36.4 36.4 0 0 1 21 72 Z"/></g>
     <g filter="url(#pencil)" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
     <path d="${outer}"/><path d="${head}"/><path d="${body}"/></g></svg>`;
 }

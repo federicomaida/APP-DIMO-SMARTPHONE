@@ -506,3 +506,4 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .avatar-btn[aria-current="page"] .av-top { box-shadow: none; }
 .avatar-btn[aria-current="page"] .av-top svg > circle { fill: #111; }
 .avatar-btn[aria-current="page"] .av-top svg g { stroke: #fff; }
+.avatar-btn[aria-current="page"] .av-top .person-fill { fill: #fff; }
