@@ -451,7 +451,8 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .screen.fit > .home-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .screen.fit .home-stack > .frame { flex: 1 1 auto; min-height: 120px; max-height: 300px; aspect-ratio: auto; height: auto; }
 /* icona profilo in alto: stessa dell'avatar standard */
-.avatar-btn .av-top { --s: 40px; border: 0; background: #5f5f5f; }
+.av-top { background: none; }
+.avatar-btn .av-top { --s: 40px; width: 40px; height: 40px; border: 0; background: none; }
 .avatar-btn[aria-current="page"] .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
 
 /* foto modificabile: matita in basso a destra */

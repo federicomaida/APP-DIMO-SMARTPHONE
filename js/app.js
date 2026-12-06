@@ -86,7 +86,7 @@ function edgeDoodles(page) {
 function header(title, back = null, deco = '') {
   return `<header class="appbar"><span class="appbar-side" aria-hidden="true"></span>
       <button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button>
-      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span class="kid-av av-top">${AVATAR_STD}</span></button></header>
+      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span class="kid-av av-top">${PROFILE_ICON}</span></button></header>
     <div class="page-head">${back ? `<button class="icon-btn back" data-a="${back}" aria-label="${t('back')}">${icon('left')}</button>` : ''}
       <h1 class="title">${title}</h1>${deco}</div>`;
 }
@@ -427,7 +427,7 @@ function profile() {
   return `${header(t('profTitle'), 'close-profile', doodle('heart', 38, 10))}
     <div class="stack-32">
       <section class="card stack">
-        <div class="row" style="gap:12px"><span class="kid-av" style="--s:56px" aria-hidden="true">${AVATAR_STD}</span>
+        <div class="row" style="gap:12px"><span class="kid-av av-top" style="--s:56px" aria-hidden="true">${PROFILE_ICON}</span>
         <div class="grow"><p class="h2">${esc(a.name)}</p><p class="small">${esc(a.email)} · ${t('teacher')}</p></div></div>
         <button class="btn compact" style="width:100%" data-a="account-edit">${t('modify')}</button>
       </section>
@@ -453,6 +453,8 @@ function accountForm() {
 }
 // foto del bambino: se manca, avatar standard (cerchio bianco con sagoma grigia)
 const AVATAR_STD = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#5f5f5f"/><circle cx="50" cy="50" r="42" fill="#fff"/><circle cx="50" cy="35" r="14" fill="none" stroke="#5f5f5f" stroke-width="2.6"/><path d="M28 77 V71 a22 22 0 0 1 44 0 V77" fill="none" stroke="#5f5f5f" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+// icona profilo: contorno esterno e sagoma con lo stesso spessore
+const PROFILE_ICON = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#fff" stroke="#5f5f5f" stroke-width="6"/><circle cx="50" cy="37" r="14" fill="none" stroke="#5f5f5f" stroke-width="6"/><path d="M27 80 V72 a23 23 0 0 1 46 0 V80" fill="none" stroke="#5f5f5f" stroke-width="6" stroke-linecap="round"/></svg>`;
 function kidAvatar(photo, size = 56, name = '') {
   return `<span class="kid-av" style="--s:${size}px">${photo ? `<img src="${photo}" alt="${esc(name)}">` : AVATAR_STD}</span>`;
 }
