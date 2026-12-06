@@ -449,7 +449,7 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 /* Home senza scorrimento: tutto sta nello schermo, il riquadro si adatta all'altezza */
 .screen.fit { height: 100dvh; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; }
 .screen.fit > .home-stack { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.screen.fit .home-stack > .frame { flex: 1 1 auto; min-height: 120px; max-height: 300px; aspect-ratio: auto; height: auto; }
+.screen.fit .home-stack > .frame { flex: 1 1 auto; min-height: 120px; max-height: none; aspect-ratio: auto; height: auto; }
 /* icona profilo in alto: stessa dell'avatar standard */
 .av-top { background: none; }
 .avatar-btn .av-top { --s: 40px; width: 40px; height: 40px; border: 0; background: none; }
@@ -496,3 +496,6 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .tab .ico svg.si { width: 28px; height: 28px; }
 .tab[aria-current="page"] .ico svg.si { width: 30px; height: 30px; }
 .h2 svg.si { width: 28px; height: 28px; }
+.frame .waiting svg.si { width: 72px; height: 72px; }
+.screen.fit { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom) + 12px); }
+.frame .waiting svg.si { width: 88px; height: 88px; }

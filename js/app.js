@@ -160,7 +160,7 @@ function home() {
   const box = scanning
     ? `<div class="frame" aria-busy="true">${H.preview ? `<img class="drawing" src="${H.preview}" alt="">` : ''}<div class="scanline"></div>
         <div class="progress-msg" role="status"><span class="spinner" aria-hidden="true"></span>${t('scanning')}</div></div>`
-    : `<div class="frame"><div class="waiting">${icon('scan')}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
+    : `<div class="frame"><div class="waiting">${sketchIcon('scan', { sw: 2.6 })}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
   return `${header(t('homeTitle'), null, doodle('star', 44, 12))}
     <div class="stack home-stack">
       ${box}

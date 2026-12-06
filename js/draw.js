@@ -316,7 +316,20 @@ function gearPts() {
   pts.push(pts[0]);
   return pts;
 }
+// rettangolo con angoli arrotondati, come punti per il tratto a pastello
+function roundRect(x0, y0, x1, y1, rad) {
+  const pts = [], arc = (cx, cy, a0) => { for (let k = 0; k <= 4; k++) { const a = a0 + (k * Math.PI) / 8; pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad]); } };
+  arc(x1 - rad, y0 + rad, -Math.PI / 2); arc(x1 - rad, y1 - rad, 0); arc(x0 + rad, y1 - rad, Math.PI / 2); arc(x0 + rad, y0 + rad, Math.PI);
+  pts.push(pts[0]); return pts;
+}
+// angolo del mirino: da (ax,ay) curva fino a (bx,by) passando per l'angolo (cx,cy)
+function corner(ax, ay, cx, cy, bx, by) {
+  const pts = [];
+  for (let k = 0; k <= 6; k++) { const t = k / 6, u = 1 - t; pts.push([u * u * ax + 2 * u * t * cx + t * t * bx, u * u * ay + 2 * u * t * cy + t * t * by]); }
+  return pts;
+}
 const SKETCH = {
+  scan: () => [roundRect(4, 4, 44, 44, 7), corner(12, 19, 12, 12, 19, 12), corner(29, 12, 36, 12, 36, 19), corner(12, 29, 12, 36, 19, 36), corner(29, 36, 36, 36, 36, 29), [[14, 24], [34, 24]]],
   home: () => [[[6, 23], [24, 7.5], [42, 23]], [[11, 19.5], [11, 41], [37, 41], [37, 19.5]], [[20, 41], [20, 30], [28, 30], [28, 41]]],
   library: () => [[[5.5, 12], [17, 12], [21, 16], [42.5, 16], [42.5, 39], [5.5, 39], [5.5, 12]], [[9, 20.5], [39, 20.5]],
     [[28.5, 33.5], [28.5, 23.5], [34.5, 26.5]], 'ring:25:33.8:3.6'],
