@@ -544,20 +544,20 @@ section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
 .meta-rows dt::first-letter { text-transform: uppercase; }
 
 /* Library: niente bordi neri, solo grigi diversi tra riquadri e sfondo */
-[data-page="library"] { --g1: #f3f2ee; --g2: #e9e7e1; --g3: #dcdad3; }
+[data-page="library"] { --g1: #e4e2db; --g2: #d8d6ce; --g3: #cdcbc3; }
 [data-page="library"] .chip, [data-page="library"] .dd-btn { border: 0; background: var(--g1); }
 [data-page="library"] .chip[aria-pressed="true"], [data-page="library"] .dd-btn.active { background: var(--yellow); }
 [data-page="library"] .dd-menu { border: 0; background: var(--white); box-shadow: 0 6px 24px rgba(20,20,20,.14), 0 0 0 1px var(--g2); }
 [data-page="library"] .tag { border: 0; }
 [data-page="library"] .item { border: 0; background: var(--g1); }
 [data-page="library"] .item .thumb { border: 0; }
-[data-page="library"] .export-btn { border-left: 2px solid var(--white); background: var(--g2); }
+[data-page="library"] .export-btn { border-left: 2px solid var(--white); background: var(--g1); }
 @media (hover: hover) {
   [data-page="library"] .chip:not([aria-pressed="true"]):hover, [data-page="library"] .dd-btn:not(.active):hover,
   [data-page="library"] .item-main:hover { background-color: var(--g2); }
-  [data-page="library"] .export-btn:hover { background-color: var(--g3); }
+  [data-page="library"] .export-btn:hover { background-color: var(--g2); }
 }
 [data-page="library"] .item-main:active, [data-page="library"] .chip:not([aria-pressed="true"]):active,
 [data-page="library"] .dd-btn:not(.active):active { background-color: var(--g2); }
-[data-page="library"] .export-btn:active { background-color: var(--g3); }
+[data-page="library"] .export-btn:active { background-color: var(--g2); }
 [data-page="library"] .item .mood { border: 0; background: var(--white); }
