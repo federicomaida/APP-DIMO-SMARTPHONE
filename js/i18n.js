@@ -2,6 +2,7 @@
 const EN = {
   tabHome: 'Home', tabLibrary: 'Library', tabReport: 'Report',
   profileBtn: 'Profile and settings', goHome: 'DIMO, go to Home and scan', scrollL: 'Scroll left', scrollR: 'Scroll right',
+  goStep: (n) => `Go to step ${n}`, noGroups: 'No groups yet. Tap New group.', edit: 'Edit', helpSub: 'How DIMO reads a drawing', exportHint: 'Choose “Save as PDF” to download it.',
   scoreTitle: 'Score', scoreHint: 'Dots are short notes, long shapes are long notes. Drums play too.', scoreAlt: (n) => `Score in 4 quarters with ${n} notes`, photoTitle: 'Your drawing',
   // onboarding
   claim: 'Draw it.<br>Hear it.', welcomeSub: 'Your drawings become music.', start: 'Start', next: 'Continue', back: 'Back',
@@ -59,6 +60,7 @@ const EN = {
 const IT = {
   tabHome: 'Home', tabLibrary: 'Libreria', tabReport: 'Report',
   profileBtn: 'Profilo e impostazioni', goHome: 'DIMO, torna alla Home per scansionare', scrollL: 'Scorri a sinistra', scrollR: 'Scorri a destra',
+  goStep: (n) => `Vai al punto ${n}`, noGroups: 'Ancora nessun gruppo. Tocca Nuovo gruppo.', edit: 'Modifica', helpSub: 'Come DIMO legge un disegno', exportHint: 'Scegli “Salva come PDF” per scaricarlo.',
   scoreTitle: 'Spartito', scoreHint: 'I pallini sono note brevi, le forme lunghe note lunghe. Suona anche la batteria.', scoreAlt: (n) => `Spartito in 4 quarti con ${n} note`, photoTitle: 'Il tuo disegno',
   claim: 'Disegnalo.<br>Ascoltalo.', welcomeSub: 'I tuoi disegni diventano musica.', start: 'Inizia', next: 'Continua', back: 'Indietro',
   stepOf: (a, b) => `Passo ${a} di ${b}`,

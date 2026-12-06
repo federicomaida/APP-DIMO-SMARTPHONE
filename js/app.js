@@ -19,12 +19,12 @@ const S = {
   tab: 'home',            // pagine della tab bar: library · home · report
   profile: false,         // Profilo e impostazioni (dall'icona in alto a destra)
   sub: null,              // sottopagina del Profilo: {type:'account'|'child'|'group', id, draft}
-  onb: { step: 0, checked: false, tried: false },
-  replay: false,
+  onb: { step: 0, checked: false, tried: false, how: 0 },
+  replay: false,          // intro rivista da Profilo (help: true = solo l'ultima pagina)
   home: { phase: 'idle', reading: null, params: { bpm: 100, scale: 'pentatonic', transpose: 0 }, rec: null, recording: false, savedId: null },
   lib: { when: 'any', day: null, mood: null },
   openDD: null,
-  rep: { childId: null },
+  rep: { view: 'children', childId: null, groupId: null },
   helpOpen: false,
   playPos: -1,
   focus: null,
@@ -35,7 +35,8 @@ setLang(db.settings.lang);
 function render() {
   if (!db.onboarded || !db.settings.consent || S.replay) { $app.innerHTML = onboarding(); afterRender(); return; }
   let body;
-  if (S.profile) body = S.sub ? { account: accountForm, child: childForm, group: groupForm }[S.sub.type]() : profile();
+  if (S.sub) body = { account: accountForm, child: childForm, group: groupForm }[S.sub.type]();
+  else if (S.profile) body = profile();
   else body = { home, library, report }[S.tab]();
   $app.innerHTML = `<main class="screen" id="main">${body}</main>${tabbar()}`;
   afterRender();
@@ -66,58 +67,73 @@ function go(fn) { fn(); render(); window.scrollTo(0, 0); }
 /** Intestazione di ogni pagina: logo DIMO piccolo e fermo in alto a sinistra (porta alla Home di scansione),
  *  sotto il titolo della pagina allineato all'icona del profilo. */
 function header(title, back = null) {
-  return `<header class="appbar"><button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button></header>
+  return `<header class="appbar"><button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button>
+      <span class="grow"></span>
+      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span>${esc(initial(db.account.name))}</span></button></header>
     <div class="page-head">${back ? `<button class="icon-btn back" data-a="${back}" aria-label="${t('back')}">${icon('left')}</button>` : ''}
-      <h1 class="title">${title}</h1>
-      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}>${esc(initial(db.account.name))}</button></div>`;
+      <h1 class="title">${title}</h1></div>`;
 }
 function tabbar() {
-  const tabs = [['library', 'library', 'tabLibrary'], ['home', 'home', 'tabHome'], ['report', 'report', 'tabReport']];
+  const tabs = [['home', 'home', 'tabHome'], ['library', 'library', 'tabLibrary'], ['report', 'report', 'tabReport']];
   return `<nav class="tabbar" aria-label="Main">${tabs.map(([k, ic, lb]) => `
     <button class="tab" data-a="tab" data-k="${k}" ${!S.profile && S.tab === k ? 'aria-current="page"' : ''}>
       <span class="ico">${icon(ic)}</span><span>${t(lb)}</span></button>`).join('')}</nav>`;
 }
 
-// ================================================================ onboarding (3 passi)
+// ================================================================ onboarding (3 passi, tutti con i volti naïf)
+// cornici di volti diverse per ogni pagina, solo ai bordi per non disturbare i contenuti
+const FACES = {
+  0: [[-44, -40, -12], [124, -70, 8], [282, -36, -6], [-104, 520, 10], [330, 560, -12]],
+  1: [[250, -64, 10], [338, 120, -14], [-96, 600, 8], [340, 640, -6]],
+  2: [[300, -58, -10], [-92, -70, 12], [-110, 690, -6], [350, 700, 10]],
+};
 function onboarding() {
-  const step = db.onboarded && !db.settings.consent && !S.replay ? 1 : S.onb.step;
+  const lock = db.onboarded && !db.settings.consent && !S.replay; // consenso tolto: si riparte da qui
+  const step = lock ? 1 : S.onb.step;
   const dots = `<div class="dots" role="img" aria-label="${t('stepOf', step + 1, 3)}">${[0, 1, 2].map((i) => `<span class="${i === step ? 'on' : ''}"></span>`).join('')}</div>`;
-  const back = step > 0 && !(db.onboarded && !db.settings.consent && !S.replay) ? `<button class="icon-btn" data-a="onb-back" aria-label="${t('back')}">${icon('left')}</button>` : '';
+  const back = step > 0 && !lock ? `<button class="icon-btn" data-a="onb-back" aria-label="${t('back')}">${icon('left')}</button>` : '';
+  const frame = (seed) => facesFrame(seed, FACES[step].length, FACES[step]);
   if (step === 0) {
-    return `<section class="onb">${facesFrame(3, 5)}
+    return `<section class="onb">${frame(3)}
       <div class="center claim stack-24">
         <img class="logo" src="assets/dimo-logo.png" alt="DIMO">
         <h1 class="title xl">${t('claim')}</h1>
         <p class="lead">${t('welcomeSub')}</p>
       </div>
-      <div style="position:relative;z-index:1">${dots}<button class="btn primary" data-a="onb-next">${t('start')}</button></div>
+      <div class="onb-foot">${dots}<button class="btn primary" data-a="onb-next">${t('start')}</button></div>
     </section>`;
   }
   if (step === 1) {
     const ok = S.onb.checked;
-    return `<section class="onb"><div class="onb-top">${back}</div>
+    return `<section class="onb">${frame(17)}<div class="onb-top">${back}</div>
       <div class="center stack-24">
         <h1 class="title">${t('consentTitle')}</h1>
         <p class="lead">${t('consentText')}</p>
         <button class="check" role="checkbox" aria-checked="${ok}" data-a="consent-check" aria-describedby="consent-err">
           <span class="box">${icon('check')}</span><span class="p">${t('consentCheck')}</span>
         </button>
-        <p class="small row">${icon('lock')}${t('consentNote')}</p>
+        <p class="small row" style="margin-top:32px">${icon('lock')}${t('consentNote')}</p>
       </div>
-      ${dots}
+      <div class="onb-foot">${dots}
       <p class="err" id="consent-err" role="alert">${!ok && S.onb.tried ? icon('alert') + t('consentNeeded') : ''}</p>
-      <button class="btn primary" data-a="consent-ok" aria-disabled="${!ok}" ${ok ? '' : 'style="opacity:.4"'}>${t('next')}</button>
+      <button class="btn primary" data-a="consent-ok" aria-disabled="${!ok}" ${ok ? '' : 'style="opacity:.4"'}>${t('next')}</button></div>
     </section>`;
   }
-  return `<section class="onb"><div class="onb-top">${back}</div>
+  // pagina 3: i 4 punti uno alla volta, quello attivo è più grande
+  const h = S.onb.how, last = h === 3;
+  const items = t('how').map(([b, d], i) => `<li class="how-item ${i === h ? 'now' : i < h ? 'done' : 'next'}" ${i === h ? 'aria-current="step"' : ''}>
+      <button class="how-btn" data-a="how-go" data-k="${i}" ${i > h ? 'disabled' : ''} aria-label="${i + 1}. ${b}">
+        <span class="n" aria-hidden="true">${i < h ? icon('check') : i + 1}</span>
+        <span class="grow"><b>${b}</b>${i === h ? `<span class="d">${d}</span>` : ''}</span></button></li>`).join('');
+  return `<section class="onb">${frame(29)}<div class="onb-top">${back}</div>
     <div class="center stack-24">
       <h1 class="title">${t('howTitle')}</h1>
-      ${howList()}
+      <ol class="how-steps" aria-label="${t('stepOf', h + 1, 4)}">${items}</ol>
     </div>
-    ${dots}<button class="btn primary" data-a="onb-finish">${t('letsGo')}</button>
+    <div class="onb-foot">${dots}
+    <button class="btn primary" data-a="${last ? 'onb-finish' : 'how-next'}">${last ? t('letsGo') : t('goStep', h + 2)}</button></div>
   </section>`;
 }
-const howList = () => `<ol class="how">${t('how').map(([b, s], i) => `<li><span class="n" aria-hidden="true">${i + 1}</span><span><b>${b}</b><span class="small">${s}</span></span></li>`).join('')}</ol>`;
 
 // ================================================================ HOME
 function home() {
@@ -135,7 +151,7 @@ function home() {
         <button class="btn primary" data-a="scan-device" ${scanning ? 'disabled' : ''}>${icon('scan')}${t('scanDevice')}</button>
         <button class="btn" data-a="scan-phone" ${scanning ? 'disabled' : ''}>${icon('camera')}${t('usePhone')}</button>
       </div>
-      <button class="link" data-a="help-open">${icon('help')}${t('howLink')}</button>
+      <button class="link" data-a="help-intro">${icon('help')}${t('howLink')}</button>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     </div>`;
 }
@@ -149,7 +165,7 @@ function homeResult() {
       <span class="txt"><b>${t('inst')[i]}</b><small>${R.colors[i] ? t('found') : t('notFound')}</small></span></div>`).join('');
   const shapeItems = [0, 1, 2, 3].map((k) => `<div class="read-item ${R.shapeKinds[k] ? '' : 'off'}">${shape(k, { cls: 'sw', fill: R.shapeKinds[k] ? 'var(--ink)' : 'none', stroke: R.shapeKinds[k] ? 'var(--ink)' : '#8a8780', sw: 2 })}
       <span class="txt"><b>${t('drums')[k]}</b><small>${t('shapesN')[k]} · ${R.shapeKinds[k] ? t('found') : t('notFound')}</small></span></div>`).join('');
-  return `${header(t('yourMelody'))}
+  return `${header(t('yourMelody'), 'scan-another')}
     <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
     <div class="stack-32" style="margin-top:16px">
@@ -312,11 +328,13 @@ function library() {
   const tags = [];
   if (L.when !== 'any') tags.push(`<span class="tag">${icon('calendar')}${esc(whenLabel())}<button data-a="clear-when" aria-label="${t('removeFilter')}: ${esc(whenLabel())}">${icon('close')}</button></span>`);
   if (L.mood) tags.push(`<span class="tag">${icon('smile')}${moodName(L.mood)}<button data-a="clear-mood" aria-label="${t('removeFilter')}: ${moodName(L.mood)}">${icon('close')}</button></span>`);
-  const items = list.map((m) => `<button class="item" data-a="open" data-id="${m.id}">
-      <span class="thumb">${thumbHTML(m)}</span>
-      <span class="grow"><span class="name">${esc(m.name)}</span><span class="meta">${fmtDate(m.date)} · ${esc(whoLabel(m))}</span>
-      <span class="mood">${icon('smile')}${moodName(m.mood)}</span></span>${icon('chevron', 'chev')}
-    </button>`).join('');
+  const items = list.map((m) => `<div class="item">
+      <button class="item-main" data-a="open" data-id="${m.id}">
+        <span class="thumb">${thumbHTML(m)}</span>
+        <span class="grow"><span class="name">${esc(m.name)}</span><span class="meta">${fmtDate(m.date)} · ${esc(whoLabel(m))}</span>
+        <span class="mood">${icon('smile')}${moodName(m.mood)}</span></span></button>
+      <button class="export-btn" data-a="export-one" data-id="${m.id}" aria-label="${t('exportPdf')}: ${esc(m.name)}">${icon('download')}<span>PDF</span></button>
+    </div>`).join('');
   const empty = `<div class="empty">${emptyArt(L.when === 'day' ? 11 : 21)}<p class="h2">${L.when === 'day' ? t('emptyDay') : db.melodies.length ? t('emptyList') : t('emptyStart')}</p><p class="small">${t('emptyHint')}</p></div>`;
   return `${header(t('libTitle'))}
     <div class="stack">
@@ -328,16 +346,32 @@ function library() {
       ${tags.length ? `<div class="active-filters">${tags.join('')}</div>` : ''}
       <div class="section-head"><h2 class="h2">${t('allDrawings')}</h2><span class="small" role="status">${t('results', list.length)}</span></div>
       <div class="list">${list.length ? items : empty}</div>
-      <button class="btn" data-a="export-open" ${list.length ? '' : 'disabled'}>${icon('export')}${t('exportPdf')}</button>
     </div>`;
 }
 
 // ================================================================ REPORT
 function report() {
   const head = header(t('repTitle'));
-  if (!db.children.length) return `${head}<div class="empty">${emptyArt(5)}<p class="lead">${t('noChildren')}</p></div>`;
-  if (!childById(S.rep.childId)) S.rep.childId = db.children[0].id;
-  const id = S.rep.childId, ms = melodiesOf(id), child = childById(id);
+  const R = S.rep, isKids = R.view === 'children';
+  const list = isKids ? db.children : db.groups;
+  if (isKids && !childById(R.childId)) R.childId = db.children[0]?.id ?? null;
+  if (!isKids && !groupById(R.groupId)) R.groupId = db.groups[0]?.id ?? null;
+  const selId = isKids ? R.childId : R.groupId;
+  const tabs = `<div class="seg" role="tablist" aria-label="${t('repTitle')}">
+      <button role="tab" aria-selected="${isKids}" aria-pressed="${isKids}" data-a="rep-view" data-k="children">${t('childrenTitle')}</button>
+      <button role="tab" aria-selected="${!isKids}" aria-pressed="${!isKids}" data-a="rep-view" data-k="groups">${t('groupsTitle')}</button></div>`;
+  const chips = list.map((x) => `<button class="chip" role="radio" aria-checked="${x.id === selId}" aria-pressed="${x.id === selId}" data-a="rep-pick" data-id="${x.id}">${esc(x.name)}</button>`).join('')
+    + `<button class="chip add" data-a="${isKids ? 'child-new' : 'group-new'}">${icon('plus')}${isKids ? t('addChild') : t('newGroup')}</button>`;
+  const scroller = `<div class="hscroll">
+      <button class="hs-arrow left" data-a="hs" data-k="-1" aria-label="${t('scrollL')}" tabindex="-1">${icon('left')}</button>
+      <div class="hs-track" role="radiogroup" aria-label="${isKids ? t('childLbl') : t('groupTitle')}">${chips}</div>
+      <button class="hs-arrow right" data-a="hs" data-k="1" aria-label="${t('scrollR')}" tabindex="-1">${icon('right')}</button></div>`;
+  if (!selId) return `${head}<div class="stack-24">${tabs}${scroller}<div class="empty">${emptyArt(5)}<p class="lead">${isKids ? t('noChildren') : t('noGroups')}</p></div></div>`;
+
+  const sel = isKids ? childById(selId) : groupById(selId);
+  const ms = isKids ? melodiesOf(selId) : db.melodies.filter((m) => m.groupId === selId);
+  const info = isKids ? `${sel.age} ${t('years')} · ${ms.length} ${t('melodies')}`
+    : `${sel.members.map((id) => childById(id)?.name).filter(Boolean).join(', ') || '—'} · ${ms.length} ${t('shared')}`;
   const now = new Date(), months = [];
   for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push([d.getFullYear(), d.getMonth()]); }
   const inMonth = (m, [y, mo]) => { const d = new Date(m.date); return d.getFullYear() === y && d.getMonth() === mo; };
@@ -350,12 +384,10 @@ function report() {
   const instUse = INST_ORDER.map((i) => ({ label: t('inst')[i], color: INST[i].hex, value: ms.filter((m) => m.cols.some((c) => c.some((n) => n[0] === i))).length }));
   const labels = months.map(([, mo]) => t('months')[mo]);
   return `${head}<div class="stack-24">
-    <div class="hscroll">
-      <button class="hs-arrow left" data-a="hs" data-k="-1" aria-label="${t('scrollL')}" tabindex="-1">${icon('left')}</button>
-      <div class="hs-track" role="radiogroup" aria-label="${t('childLbl')}">${db.children.map((c) => `<button class="chip" role="radio" aria-checked="${c.id === id}" aria-pressed="${c.id === id}" data-a="rep-child" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
-      <button class="hs-arrow right" data-a="hs" data-k="1" aria-label="${t('scrollR')}" tabindex="-1">${icon('right')}</button>
-    </div>
-    <p class="small">${esc(child.name)} · ${child.age} ${t('years')} · ${ms.length} ${t('melodies')}</p>
+    ${tabs}
+    ${scroller}
+    <div class="sel-info"><div class="grow"><p class="h2">${esc(sel.name)}</p><p class="small">${esc(info)}</p></div>
+      <button class="btn compact" data-a="${isKids ? 'child-edit' : 'group-edit'}" data-id="${sel.id}">${icon('edit')}${t('edit')}</button></div>
     <section class="chart-card stack"><h2 class="chart-title">${t('perMonth')}</h2>${barChart(labels, perMonth, { label: t('perMonth') })}</section>
     <section class="chart-card stack"><h2 class="chart-title">${t('variety')}</h2>${lineChart(labels, variety, { label: t('variety') })}<p class="small">${t('varietyNote')}</p></section>
     <section class="chart-card stack"><h2 class="chart-title">${t('instUse')}</h2>${hBarChart(instUse, { label: t('instUse') })}</section>
@@ -365,16 +397,7 @@ function report() {
 // ================================================================ PROFILE + impostazioni
 const sw = (a, on, label) => `<label class="switch"><input type="checkbox" role="switch" data-a="${a}" ${on ? 'checked' : ''} aria-label="${label}"><span class="track"></span><span class="knob"></span></label>`;
 function profile() {
-  const a = db.account;
-  const kids = db.children.map((c) => `<button class="list-row" data-a="child-edit" data-id="${c.id}">
-      <span class="avatar sm" aria-hidden="true">${esc(initial(c.name))}</span>
-      <span class="grow"><span class="t">${esc(c.name)}</span><span class="s">${c.age} ${t('years')} · ${melodiesOf(c.id).length} ${t('melodies')}</span></span>${icon('chevron', 'chev')}</button>`).join('');
-  const groups = db.groups.map((g) => {
-    const names = g.members.map((id) => childById(id)?.name).filter(Boolean).join(', ') || '—';
-    const n = db.melodies.filter((m) => m.groupId === g.id).length;
-    return `<button class="list-row" data-a="group-edit" data-id="${g.id}"><span class="grow"><span class="t">${esc(g.name)}</span><span class="s">${esc(names)} · ${n} ${t('shared')}</span></span>${icon('chevron', 'chev')}</button>`;
-  }).join('');
-  const s = db.settings;
+  const a = db.account, st = db.settings;
   return `${header(t('profTitle'), 'close-profile')}
     <div class="stack-32">
       <section class="card stack">
@@ -382,24 +405,17 @@ function profile() {
         <div class="grow"><p class="h2">${esc(a.name)}</p><p class="small">${esc(a.email)} · ${t('teacher')}</p></div></div>
         <button class="btn compact" style="width:100%" data-a="account-edit">${t('modify')}</button>
       </section>
-      <section class="stack-8" aria-labelledby="h-kids"><h2 class="h2" id="h-kids">${t('childrenTitle')}</h2>
-        ${kids ? `<div class="group">${kids}</div>` : ''}
-        <button class="btn" data-a="child-new">${icon('plus')}${t('addChild')}</button></section>
-      <section class="stack-8" aria-labelledby="h-groups"><h2 class="h2" id="h-groups">${t('groupsTitle')}</h2><p class="small">${t('groupsSub')}</p>
-        ${groups ? `<div class="group">${groups}</div>` : ''}
-        <button class="btn" data-a="group-new">${icon('plus')}${t('newGroup')}</button></section>
       <section class="stack-8" aria-labelledby="h-set"><h2 class="h2" id="h-set">${t('setTitle')}</h2>
         <div class="group">
           <div class="set-row"><span class="t" id="lang-lbl">${t('language')}</span>
             <div class="seg" style="width:132px" role="radiogroup" aria-labelledby="lang-lbl">${['en', 'it'].map((l) => `<button role="radio" aria-checked="${getLang() === l}" data-a="lang" data-k="${l}">${l.toUpperCase()}</button>`).join('')}</div></div>
-          <div class="set-row"><span class="t">${t('consentRow')}<span class="s">${t('privacy')}</span></span>${sw('set-consent', s.consent, t('consentRow'))}</div>
+          <div class="set-row"><span class="t">${t('consentRow')}<span class="s">${t('privacy')}</span></span>${sw('set-consent', st.consent, t('consentRow'))}</div>
           <div class="set-row note">${icon('lock')}<span>${t('privacyNote')}</span></div>
           <div class="set-row note">${icon('volume')}<span>${t('volumeNote')}</span></div>
-          <div class="set-row"><button class="expand" data-a="help-toggle" aria-expanded="${S.helpOpen}" aria-controls="help-body">${t('helpRow')}${icon(S.helpOpen ? 'up' : 'down')}</button></div>
-          ${S.helpOpen ? `<div class="help-body" id="help-body"><ol>${t('helpItems').map((x) => `<li>${x}</li>`).join('')}</ol></div>` : ''}
+          <button class="list-row" data-a="help-intro"><span class="grow"><span class="t">${t('helpRow')}</span><span class="s">${t('helpSub')}</span></span>${icon('chevron', 'chev')}</button>
           <div class="set-row"><span class="t">${t('replayRow')}</span><button class="btn compact" data-a="replay">${icon('restart')}${t('replay')}</button></div>
         </div></section>
-      <p class="small" style="text-align:center"><img src="assets/dimo-logo.png" alt="DIMO" style="width:64px;display:block;margin:0 auto 4px">v1.1</p>
+      <footer class="app-foot"><img src="assets/dimo-logo.png" alt="DIMO"><p class="small">v1.2</p></footer>
     </div>`;
 }
 const field = (id, label, value, { type = 'text', ph = '', err = '' } = {}) => `<div class="field"><label for="${id}">${label}</label>
@@ -510,27 +526,18 @@ function saveSheet() {
   });
 }
 
-// ---------- Export PDF
-function exportSheet() {
-  openSheet(t('exportTitle'), `<div class="stack-8"><p class="small">${t('exportSub')}</p>
-    <button class="option" data-s="both">${icon('export')}<span>${t('expBoth')}<small>${t('expBothSub')}</small></span></button>
-    <button class="option" data-s="draw">${icon('library')}<span>${t('expDraw')}<small>${t('expDrawSub')}</small></span></button>
-    <button class="option" data-s="sound">${icon('play')}<span>${t('expSound')}<small>${t('expSoundSub')}</small></span></button></div>`, (kind) => {
-    closeSheet();
-    const list = filteredMelodies();
-    const gridTxt = (g) => g.map((row, k) => t('drums')[k].padEnd(11) + row.map((v) => (v ? '■' : '·')).join(' ')).join('\n');
-    const instTxt = (m) => INST_ORDER.filter((i) => m.cols.some((c) => c.some((n) => n[0] === i))).map((i) => t('inst')[i]).join(', ') || '—';
-    const items = list.map((m) => {
-      const head = `<h2>${esc(m.name)}</h2><p>${fmtDate(m.date)} · ${esc(whoLabel(m))} · ${moodName(m.mood)}${m.word ? ` · “${esc(m.word)}”` : ''}</p>`;
-      const sound = `<p>${t('colorsLbl')}: ${instTxt(m)}<br>${t('speed')}: ${m.params.bpm} BPM · ${t('scale')}: ${t(m.params.scale)} · ${t('transpose')}: ${m.params.transpose || 0}</p><div class="p-grid">${gridTxt(m.grid)}</div>`;
-      if (kind === 'draw') return `<div class="p-item only-draw"><div class="p-thumb">${thumbHTML(m)}</div>${head}</div>`;
-      if (kind === 'sound') return `<div class="p-item only-sound"><div>${head}${sound}</div></div>`;
-      return `<div class="p-item"><div class="p-thumb">${thumbHTML(m)}</div><div>${head}${sound}</div></div>`;
-    }).join('');
-    const title = { both: t('expBoth'), draw: t('expDraw'), sound: t('expSound') }[kind];
-    document.getElementById('print-area').innerHTML = `<h1>DIMO · ${title}</h1><p>${esc(db.account.name)} · ${fmtDate(new Date().toISOString())} · ${t('results', list.length)}</p>${items}`;
-    setTimeout(() => { try { window.print(); } catch {} }, 100);
-  });
+// ---------- Export PDF di un foglio (disegno + suoni)
+function exportOne(m) {
+  const gridTxt = (g) => g.map((row, k) => t('drums')[k].padEnd(11) + row.map((v) => (v ? '■' : '·')).join(' ')).join('\n');
+  const instTxt = INST_ORDER.filter((i) => m.cols.some((c) => c.some((n) => n[0] === i))).map((i) => t('inst')[i]).join(', ') || '—';
+  document.getElementById('print-area').innerHTML = `<h1>DIMO · ${esc(m.name)}</h1>
+    <div class="p-item"><div class="p-thumb">${thumbHTML(m)}</div><div>
+      <p>${fmtDate(m.date)} · ${esc(whoLabel(m))} · ${moodName(m.mood)}${m.word ? ` · “${esc(m.word)}”` : ''}</p>
+      <p>${t('colorsLbl')}: ${instTxt}<br>${t('speed')}: ${m.params.bpm} BPM · ${t('scale')}: ${t(m.params.scale)} · ${t('transpose')}: ${m.params.transpose || 0}</p>
+      <div class="p-grid">${gridTxt(m.grid)}</div></div></div>
+    <div class="p-score">${scoreHTML(m.cols)}</div>`;
+  toast(t('exportHint'));
+  setTimeout(() => { try { window.print(); } catch {} }, 150);
 }
 
 // ---------- calendario (date picker)
@@ -573,8 +580,9 @@ async function detailSheet(id) {
     <button class="btn primary" data-s="play" aria-pressed="${playingHere}">${icon(playingHere ? 'stop' : 'play')}${playingHere ? t('stopPlay') : t('play')}</button>
     <div class="actions-2">
       <button class="btn" data-s="share">${icon('share')}${t('share')}</button>
-      <button class="btn danger" data-s="del">${icon('trash')}${t('del')}</button>
-    </div></div>`;
+      <button class="btn" data-s="pdf">${icon('download')}${t('exportPdf')}</button>
+    </div>
+    <button class="btn danger" data-s="del">${icon('trash')}${t('del')}</button></div>`;
   const stopHere = () => { audio.stop(); recAudio?.pause(); playingHere = false; };
   const bd = openSheet(esc(m.name), html(), async (a) => {
     if (a === 'play') {
@@ -586,6 +594,7 @@ async function detailSheet(id) {
       }
       redraw(); bd.querySelector('[data-s="play"]')?.focus();
     }
+    if (a === 'pdf') exportOne(m);
     if (a === 'share') {
       try {
         const file = rec ? new File([rec], `${m.name}.webm`, { type: rec.type }) : await audio.wavFile(m);
@@ -621,18 +630,30 @@ document.addEventListener('click', async (e) => {
   switch (a) {
     // onboarding
     case 'onb-next': S.onb.step = 1; S.onb.tried = false; render(); break;
-    case 'onb-back': S.onb.step = Math.max(0, S.onb.step - 1); render(); break;
+    case 'onb-back':
+      if (S.onb.step === 2 && S.onb.how > 0) { S.onb.how--; render(); break; }
+      if (S.replay === 'help') { S.replay = false; go(() => { S.profile = true; }); break; }
+      S.onb.step = Math.max(0, S.onb.step - 1); render(); break;
+    case 'how-next': S.onb.how = Math.min(3, S.onb.how + 1); S.focus = '[data-a="how-next"],[data-a="onb-finish"]'; render(); break;
+    case 'how-go': S.onb.how = +k; render(); break;
     case 'consent-check': S.onb.checked = !S.onb.checked; S.onb.tried = false; S.focus = '[data-a="consent-check"]'; render(); break;
     case 'consent-ok':
       if (!S.onb.checked) { S.onb.tried = true; render(); break; }
       db.settings.consent = true; persist();
       if (db.onboarded && !S.replay) { render(); break; }
-      S.onb.step = 2; render(); break;
-    case 'onb-finish':
-      db.onboarded = true; persist(); S.replay = false; S.onb = { step: 0, checked: false, tried: false }; go(() => { S.tab = 'home'; S.profile = false; }); break;
+      S.onb.step = 2; S.onb.how = 0; render(); break;
+    case 'onb-finish': {
+      const fromHelp = S.replay === 'help';
+      db.onboarded = true; persist(); S.replay = false; S.onb = { step: 0, checked: false, tried: false, how: 0 };
+      go(() => { if (!fromHelp) { S.tab = 'home'; S.profile = false; } }); break;
+    }
+    case 'help-intro': audio.stop(); S.replay = 'help'; S.onb = { step: 2, checked: true, tried: false, how: 0 }; go(() => {}); break;
     // navigazione
     case 'tab': audio.stop(); S.playPos = -1; go(() => { S.tab = k; S.profile = false; S.sub = null; S.openDD = null; }); break;
-    case 'go-home': audio.stop(); S.playPos = -1; go(() => { S.tab = 'home'; S.profile = false; S.sub = null; S.openDD = null; Object.assign(H, { phase: 'idle', reading: null, rec: null, recording: false, savedId: null }); }); break;
+    case 'export-one': { const m = db.melodies.find((x) => x.id === id); if (m) exportOne(m); break; }
+    case 'rep-view': S.rep.view = k; repScroll = 0; S.focus = `[data-a="rep-view"][data-k="${k}"]`; render(); break;
+    case 'rep-pick': if (S.rep.view === 'children') S.rep.childId = id; else S.rep.groupId = id; S.focus = `[data-a="rep-pick"][data-id="${id}"]`; render(); break;
+    case 'go-home': audio.stop(); S.playPos = -1; go(() => { S.tab = 'home'; S.profile = false; S.sub = null; S.replay = false; S.openDD = null; Object.assign(H, { phase: 'idle', reading: null, rec: null, recording: false, savedId: null }); }); break;
     case 'open-profile': audio.stop(); S.playPos = -1; go(() => { S.profile = true; S.sub = null; }); break;
     case 'close-profile': go(() => { S.profile = false; S.sub = null; }); break;
     case 'sub-back': go(() => { S.sub = null; }); break;
@@ -640,7 +661,6 @@ document.addEventListener('click', async (e) => {
     case 'scan-device': audio.audioCtx(); scan('assets/sample-drawing.jpg'); break;
     case 'scan-phone': audio.audioCtx(); document.getElementById('cam')?.click(); break;
     case 'scan-another': audio.stop(); S.playPos = -1; go(() => Object.assign(H, { phase: 'idle', reading: null, rec: null, recording: false, savedId: null })); break;
-    case 'help-open': helpSheet(); break;
     case 'cell': {
       const r = +el.dataset.r, s = +el.dataset.s, row = H.grid[r];
       if (!row[s] && row.filter(Boolean).length >= 3) { toast(t('maxMarks')); break; }
@@ -707,7 +727,7 @@ document.addEventListener('click', async (e) => {
       break;
     case 'lang': db.settings.lang = k; setLang(k); persist(); S.focus = `[data-a="lang"][data-k="${k}"]`; render(); break;
     case 'help-toggle': S.helpOpen = !S.helpOpen; S.focus = '[data-a="help-toggle"]'; render(); break;
-    case 'replay': audio.stop(); S.replay = true; S.onb = { step: 0, checked: true, tried: false }; go(() => {}); break;
+    case 'replay': audio.stop(); S.replay = true; S.onb = { step: 0, checked: true, tried: false, how: 0 }; go(() => {}); break;
   }
 });
 const val = (id) => document.getElementById(id)?.value ?? '';

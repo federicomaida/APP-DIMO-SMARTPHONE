@@ -9,11 +9,11 @@
 
 | Schermata | Contenuto |
 |---|---|
-| Onboarding (3 passi) | Benvenuto "Draw it. Hear it." con volti naïf, consenso dei genitori che blocca l'avanzamento, come funziona. Si rivede da Profilo → Replay |
+| Onboarding (3 passi) | Benvenuto, consenso dei genitori e "How it works" con i 4 punti uno alla volta, tutti con volti naïf. Help and tutorial porta all'ultima pagina |
 | Home | Riquadro di attesa, *Scan the drawing* e *Use phone camera instead*, linea che scorre durante la scansione. Dopo: melodia letta, colori (5 strumenti) e forme (4 percussioni) accesi o spenti, drum matrix a 8 passi, Preview and play, Speed, Scale (Pentatonic, Major, Minor), Transpose, REC, Save it, Scan another |
-| Library | Pulsante All e due menu a tendina (dropdown) When e Mood, filtri attivi come tag rimovibili, calendario mensile con puntini, scheda con Play, Share, Delete, Export PDF in fondo |
-| Report | Selettore dei bambini e tre grafici: melodie per mese, varietà di suoni, uso dei 5 strumenti |
-| Profile (icona in alto a destra) | Account, cartelle dei bambini, gruppi da 4 e impostazioni: lingua EN/IT, consenso dei genitori, aiuto, rivedi l'introduzione |
+| Library | Pulsante All e due menu a tendina (dropdown) When e Mood, filtri attivi come tag rimovibili, calendario mensile con puntini, Export PDF su ogni foglio, scheda con Play, Share, Export PDF, Delete |
+| Report | Doppia tab Children / Groups of 4, nomi scorrevoli con aggiungi e modifica, tre grafici a pastello |
+| Profile (icona in alto a destra) | Account e impostazioni: lingua EN/IT, consenso dei genitori, aiuto, rivedi l'introduzione |
 
 ## Regole del disegno
 
@@ -53,4 +53,4 @@ Lettura del disegno e campioni audio dal repository [tobiaseu/lettore-disegni](h
 
 ## Regole di interfaccia
 
-Linee nere dritte; il segno a mano solo nei titoli di pagina e dei grafici. Tab bar con 3 voci (Library, Home, Report). CTA primaria piena, secondaria con bordo, terziaria come link. Colore mai come unico segnale (ogni lettura ha anche il testo "found / not found"). Bersagli di almeno 48 punti, contrasto del testo almeno 4.5:1, errori accanto al campo, conferma prima di eliminare. Il volume si regola con i tasti del telefono.
+Linee nere dritte; il segno a mano solo nei titoli di pagina e dei grafici. Tab bar con 3 voci (Home, Library, Report): quella attiva bianca e più grande, le altre grigie. CTA primaria piena, secondaria con bordo, terziaria come link. Colore mai come unico segnale (ogni lettura ha anche il testo "found / not found"). Bersagli di almeno 48 punti, contrasto del testo almeno 4.5:1, errori accanto al campo, conferma prima di eliminare. Il volume si regola con i tasti del telefono.

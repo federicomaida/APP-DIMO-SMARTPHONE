@@ -52,6 +52,8 @@ const P = {
   info: '<circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.4"/><path d="M12 7.8h.01" stroke-width="2.6"/>',
   alert: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.6v5.2"/><path d="M12 16.2h.01" stroke-width="2.6"/>',
   volume: '<path d="M4.4 9.4h3.4l4.4-3.8v12.8l-4.4-3.8H4.4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/>',
+  download: '<path d="M12 3.8v11.4M7.4 10.8 12 15.4l4.6-4.6"/><path d="M4.6 16.6v3.4h14.8v-3.4"/>',
+  edit: '<path d="M4.6 19.4l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.8 18.4z"/><path d="M13.8 7l3.2 3.2"/>',
   restart: '<path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.4"/><path d="M4.4 3.8v4.4h4.4"/>',
 };
 export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ''}</svg>`;
@@ -122,8 +124,8 @@ export function face(seed, size = 140, rot = 0) {
     </g></svg>`;
 }
 /** cornice di volti intorno allo schermo, come la locandina NoART */
-export function facesFrame(seed = 1, n = 7) {
-  const spots = [[-44, -40, -12], [124, -70, 8], [282, -36, -6], [-104, 520, 10], [330, 560, -12]];
+export function facesFrame(seed = 1, n = 7, custom = null) {
+  const spots = custom || [[-44, -40, -12], [124, -70, 8], [282, -36, -6], [-104, 520, 10], [330, 560, -12]];
   return `<div class="faces-frame">${spots.slice(0, n).map(([x, y, rot], i) => `<div style="position:absolute;left:${x}px;top:${y}px">${face(seed * 31 + i, 150, rot)}</div>`).join('')}</div>`;
 }
 /** illustrazione per gli stati vuoti */
