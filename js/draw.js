@@ -161,42 +161,82 @@ export function drawingSVG(m, cls = 'drawing') {
 }
 export const thumbHTML = (m) => (m.thumb ? `<img src="${m.thumb}" alt="">` : drawingSVG(m));
 
-// ---------------------------------------------------------------- grafici (linee dritte, valori sempre scritti)
-let clipN = 0;
-/** barra a pastello: riempimento a cera (come un bambino che colora) dentro un bordo nero dritto */
-function crayonRect(x, y, w, h, color) {
-  const id = 'cl' + (++clipN);
-  return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>
-    <rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" fill="${color}" filter="url(#pastel)" clip-path="url(#${id})"/>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#141414" stroke-width="2"/>`;
-}
+// ---------------------------------------------------------------- grafici disegnati a mano
+// Come un bambino che colora: il riempimento è fatto di tratti di pastello a zig-zag che a volte escono un po' dal bordo,
+// sopra c'è un contorno nero a pennarello ripassato due volte. Nessuna linea è dritta.
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export function barChart(labels, values, { color = '#ffd23a', h = 190, label = '' } = {}) {
-  const W = 326, top = 26, bottom = 30, max = Math.max(1, ...values);
+const f1 = (n) => n.toFixed(1);
+/** tratti a zig-zag che riempiono un rettangolo; vertical=true: i tratti vanno su e giù (barre orizzontali) */
+function scribble(x, y, w, h, color, r, vertical = false, pass = 0) {
+  const step = vertical ? 6 : 5, d = [];
+  if (!vertical) {
+    let yy = y + h - 2 - pass * step * 0.5, left = pass === 0;
+    d.push(`M${f1(x + 1 + r() * 2)} ${f1(yy)}`);
+    while (yy > y + 1) {
+      const xe = left ? x + w - 1 + (r() - 0.3) * 3 : x + 1 + (r() - 0.7) * 3;
+      yy -= step * (0.75 + r() * 0.5);
+      d.push(`Q${f1((x + xe) / 2 + (r() - 0.5) * 6)} ${f1(yy + step * 0.6)} ${f1(xe)} ${f1(Math.max(y + 1, yy))}`);
+      left = !left;
+    }
+  } else {
+    let xx = x + 2 + pass * step * 0.5, up = pass === 0;
+    d.push(`M${f1(xx)} ${f1(y + h - 1 - r() * 2)}`);
+    while (xx < x + w - 1) {
+      const ye = up ? y + 1 + (r() - 0.7) * 3 : y + h - 1 + (r() - 0.3) * 3;
+      xx += step * (0.75 + r() * 0.5);
+      d.push(`Q${f1(Math.min(x + w - 1, xx) - step * 0.6)} ${f1((y + ye) / 2 + (r() - 0.5) * 6)} ${f1(Math.min(x + w - 1, xx))} ${f1(ye)}`);
+      up = !up;
+    }
+  }
+  const path = `<path d="${d.join(' ')}" fill="none" stroke="${color}" stroke-width="${pass ? 4 : 5.2}" ${pass ? 'opacity="0.85"' : ''} stroke-linecap="round" stroke-linejoin="round" filter="url(#grain)"/>`;
+  return pass ? path : path + scribble(x, y, w, h, color, r, vertical, 1); // seconda passata sfalsata: copre i vuoti come un bambino che ripassa
+}
+/** contorno a pennarello: rettangolo storto ripassato due volte */
+function roughBox(x, y, w, h, r) {
+  const p = () => `M${f1(x + (r() - .5) * 2)} ${f1(y + h + (r() - .5) * 2)} L${f1(x + (r() - .5) * 2.4)} ${f1(y + (r() - .5) * 2.4)} L${f1(x + w + (r() - .5) * 2.4)} ${f1(y + (r() - .5) * 2.4)} L${f1(x + w + (r() - .5) * 2)} ${f1(y + h + (r() - .5) * 2)} Z`;
+  return `<path d="${p()}" fill="none" stroke="#141414" stroke-width="2.2" stroke-linejoin="round" filter="url(#marker)"/><path d="${p()}" fill="none" stroke="#141414" stroke-width="1" opacity="0.6" stroke-linejoin="round"/>`;
+}
+/** riga di base tremolante */
+function roughLine(x1, y1, x2, r) {
+  const n = 6, pts = [];
+  for (let i = 0; i <= n; i++) pts.push(`${f1(x1 + ((x2 - x1) * i) / n)} ${f1(y1 + (r() - 0.5) * 2.2)}`);
+  return `<path d="M${pts.join(' L')}" fill="none" stroke="#141414" stroke-width="2.4" stroke-linecap="round" filter="url(#marker)"/>`;
+}
+/** cerchio fatto a mano: un giro che non si chiude perfettamente */
+function roughDot(cx, cy, rad, fill, r) {
+  const pts = [];
+  for (let i = 0; i <= 9; i++) { const a = (i / 9) * Math.PI * 2.15 + r(); const k = rad * (0.9 + r() * 0.2); pts.push(`${f1(cx + Math.cos(a) * k)} ${f1(cy + Math.sin(a) * k)}`); }
+  return `<circle cx="${cx}" cy="${cy}" r="${rad - 1}" fill="${fill}" filter="url(#grain)"/><path d="M${pts.join(' L')}" fill="none" stroke="#141414" stroke-width="2" stroke-linejoin="round" filter="url(#marker)"/>`;
+}
+
+export function barChart(labels, values, { color = '#ffc928', h = 200, label = '' } = {}) {
+  const W = 326, top = 28, bottom = 32, max = Math.max(1, ...values), r = rng(hash(labels.join() + values.join()));
   const bw = W / labels.length;
   const bars = values.map((v, i) => {
-    const bh = ((h - top - bottom) * v) / max, x = i * bw + bw * 0.2, w = bw * 0.6, y = h - bottom - bh;
-    return `${v ? crayonRect(x, y, w, bh, color) : ''}
-      <text class="val" x="${x + w / 2}" y="${y - 8}" text-anchor="middle">${v}</text>
+    const bh = ((h - top - bottom) * v) / max, x = i * bw + bw * 0.18, w = bw * 0.64, y = h - bottom - bh;
+    return `${v ? scribble(x, y, w, bh, color, r) + roughBox(x, y, w, bh, r) : ''}
+      <text class="val" x="${x + w / 2}" y="${y - 9}" text-anchor="middle">${v}</text>
       <text x="${x + w / 2}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`;
   }).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}"><path d="M0 ${h - bottom} H${W}" stroke="#141414" stroke-width="2"/>${bars}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}">${roughLine(0, h - bottom, W, r)}${bars}</svg>`;
 }
-export function lineChart(labels, values, { h = 190, max = 9, label = '' } = {}) {
-  const W = 326, top = 28, bottom = 30, left = 16;
+export function lineChart(labels, values, { h = 200, max = 9, label = '' } = {}) {
+  const W = 326, top = 30, bottom = 32, left = 18, r = rng(hash(labels.join() + values.join() + 'l'));
   const step = labels.length > 1 ? (W - left * 2) / (labels.length - 1) : 0;
   const pts = values.map((v, i) => [left + i * step, h - bottom - ((h - top - bottom) * v) / max]);
-  const line = pts.length > 1 ? `<polyline points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#2f6bd6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" filter="url(#pastel)"/>` : '';
-  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#ffd23a" stroke="#141414" stroke-width="2"/><text class="val" x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}"><path d="M0 ${h - bottom} H${W}" stroke="#141414" stroke-width="2"/>${line}${dots}</svg>`;
+  const stroke = (w, op, jit) => `<path d="M${pts.map((p) => `${f1(p[0] + (r() - .5) * jit)} ${f1(p[1] + (r() - .5) * jit)}`).join(' L')}" fill="none" stroke="#2f6bd6" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-linejoin="round" filter="url(#grain)"/>`;
+  const line = pts.length > 1 ? stroke(6, 1, 1.5) + stroke(3.5, 0.7, 3) : '';
+  const dots = pts.map((p, i) => `${roughDot(p[0], p[1], 7.5, '#ffc928', r)}<text class="val" x="${p[0]}" y="${p[1] - 13}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}">${roughLine(0, h - bottom, W, r)}${line}${dots}</svg>`;
 }
 export function hBarChart(rows, { label = '' } = {}) {
-  const W = 326, rowH = 44, h = rows.length * rowH, labelW = 84, max = Math.max(1, ...rows.map((r) => r.value));
+  const W = 326, rowH = 46, h = rows.length * rowH, labelW = 84, max = Math.max(1, ...rows.map((x) => x.value)), r = rng(hash(rows.map((x) => x.value).join()));
   const body = rows.map((row, i) => {
     const y = i * rowH, bw = ((W - labelW - 36) * row.value) / max;
-    return `<text x="0" y="${y + 26}" style="font-size:14px;fill:#141414;font-weight:700">${esc(row.label)}</text>
-      ${row.value ? crayonRect(labelW, y + 8, bw, 26, row.color) : ''}
-      <text class="val" x="${labelW + bw + 8}" y="${y + 27}">${row.value}</text>`;
+    return `<text x="0" y="${y + 27}" style="font-size:14px;fill:#141414;font-weight:700">${esc(row.label)}</text>
+      ${row.value ? scribble(labelW, y + 8, bw, 28, row.color, r, true) + roughBox(labelW, y + 8, bw, 28, r) : ''}
+      <text class="val" x="${labelW + bw + 10}" y="${y + 28}">${row.value}</text>`;
   }).join('');
-  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${rows.map((r) => `${r.label} ${r.value}`).join(', ')}">${body}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${rows.map((x) => `${x.label} ${x.value}`).join(', ')}">${body}</svg>`;
 }
+

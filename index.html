@@ -34,6 +34,12 @@
         <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.75" result="holes"/>
         <feComposite in="rough" in2="holes" operator="in"/>
       </filter>
+      <!-- grana della carta sotto il pastello: piccoli puntini bianchi tra i tratti -->
+      <filter id="grain" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="12" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.7 1.55" result="h"/>
+        <feComposite in="SourceGraphic" in2="h" operator="in"/>
+      </filter>
       <!-- pennarello: solo il bordo che trema, senza buchi -->
       <filter id="marker" x="-5%" y="-10%" width="110%" height="120%">
         <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="11" result="w"/>
