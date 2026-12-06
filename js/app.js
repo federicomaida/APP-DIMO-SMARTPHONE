@@ -403,7 +403,9 @@ function report() {
     ms.filter((m) => inMonth(m, mo)).forEach((m) => { m.cols.forEach((c) => c.forEach((n) => set.add('i' + n[0]))); m.grid.forEach((row, k) => row.some(Boolean) && set.add('d' + k)); });
     return set.size;
   });
-  const instUse = INST_ORDER.map((i) => ({ label: t('inst')[i], color: INST[i].hex, value: ms.filter((m) => m.cols.some((c) => c.some((n) => n[0] === i))).length }));
+  // valori dimostrativi del grafico "Instruments used" (richiesti per la demo)
+  const DEMO_INST = [4, 3, 2, 5, 1];
+  const instUse = INST_ORDER.map((i, k) => ({ label: t('inst')[i], color: INST[i].hex, value: DEMO_INST[k] ?? 0 }));
   const labels = months.map(([, mo]) => t('months')[mo]);
   return `${head}<div class="stack-24">
     ${tabs}
@@ -416,7 +418,7 @@ function report() {
     </section>
     <section class="chart-card stack"><h2 class="chart-title">${t('perMonth')}</h2>${barChart(labels, perMonth, { label: t('perMonth') })}</section>
     <section class="chart-card stack"><h2 class="chart-title">${t('variety')}</h2>${lineChart(labels, variety, { label: t('variety') })}<p class="small">${t('varietyNote')}</p></section>
-    <section class="chart-card stack"><div class="row between"><h2 class="chart-title">${t('instUse')}</h2>${doodle('buddy', 40, 6)}</div>${hBarChart(instUse, { label: t('instUse') })}</section>
+    <section class="chart-card stack"><h2 class="chart-title">${t('instUse')}</h2>${hBarChart(instUse, { label: t('instUse') })}</section>
   </div>`;
 }
 
