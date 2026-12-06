@@ -303,7 +303,7 @@ export function personSketch(seed = 7, sw = 3.4) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#fff"/>
     <g class="person-fill" fill="none"><circle cx="50" cy="37" r="14.5"/><path d="M21 72 C27 62 38 58 50 58 C62 58 73 62 79 72 A36.4 36.4 0 0 1 21 72 Z"/></g>
     <g filter="url(#pencil)" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
-    <path d="${outer}"/><path d="${head}"/><path d="${body}"/></g></svg>`;
+    <path class="ring" d="${outer}"/><path d="${head}"/><path d="${body}"/></g></svg>`;
 }
 
 // ---------------------------------------------------------------- icone a pastello (tab bar e impostazioni)
