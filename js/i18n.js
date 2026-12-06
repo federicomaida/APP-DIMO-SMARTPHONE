@@ -1,0 +1,93 @@
+// Testi dell'app: inglese (predefinito) e italiano. Frasi brevissime, per chi ha 8–10 anni.
+const EN = {
+  tabHome: 'Home', tabLibrary: 'Library', tabReport: 'Report', tabProfile: 'Profile', tabSettings: 'Settings',
+  // onboarding
+  claim: 'Draw it.<br>Hear it.', welcomeSub: 'Your drawings become music.', start: 'Start', next: 'Next', skip: 'Skip for now',
+  consentTitle: 'Grown-ups first', consentText: 'A parent or teacher must say yes before we start.',
+  consentCheck: 'I am a parent or teacher. I agree that drawings and melodies are saved on this phone and on the DIMO device.',
+  consentNote: 'Nothing is shared unless you tap Share.', agree: 'I agree, continue',
+  pairTitle: 'Find DIMO', pairText: 'Turn on DIMO and keep it close.', searching: 'Looking for DIMO…', found: 'DIMO found!', pairBtn: 'Pair', paired: 'Paired!', letsGo: "Let's play",
+  pairSkip: 'Use the phone camera for now',
+  // home
+  homeTitle: 'Draw it.<br>Hear it.', connected: 'Connected', notPaired: 'Not paired', sheetIn: 'Sheet in frame', noSheet: 'No sheet yet', pairNow: 'Pair',
+  waiting: 'Put a drawing in DIMO', waitingSub: 'Then tap Scan.',
+  scanDevice: 'Scan the drawing', usePhone: 'Use phone camera instead', scanning: 'Reading colors and shapes…',
+  yourMelody: 'Your melody', colorsLbl: 'Colors', shapesLbl: 'Shapes', timeLbl: '← time →', highLbl: 'high ↑ · low ↓',
+  drumTitle: 'Drum matrix', shapeHint: 'Shape = sound. Place = when.', maxMarks: 'Only 3 marks each!',
+  preview: 'Preview and play', stopPlay: 'Stop',
+  speed: 'Speed', slow: 'Slow', fast: 'Fast', scale: 'Scale', pentatonic: 'Pentatonic', major: 'Major', minor: 'Minor', transpose: 'Transpose',
+  rec: 'REC', recStop: 'Stop REC', recDone: 'Recording ready!', saveIt: 'Save it', scanAnother: 'Scan another',
+  noNotes: 'No colors found. Try bolder markers and more light.', noSheetFound: 'Sheet edges not found: I read the whole photo.',
+  // salvataggio
+  saveTitle: 'Save your melody', nameLbl: 'Name', namePh: 'Sunny song', whoLbl: 'Who made it?', moodLbl: 'Mood', wordLbl: 'Word on the back', wordPh: 'What did you write?', saveBtn: 'Save', saved: 'Saved in Library!',
+  needName: 'Give it a name', needWho: 'Choose who made it',
+  // library
+  libTitle: 'Library', exportPdf: 'Export PDF', allDrawings: 'All drawings with melodies', all: 'All', last7: 'Last 7 days', older: 'Older',
+  moodHappy: 'Happy', moodCalm: 'Calm', moodSad: 'Sad', moodExcited: 'Excited',
+  emptyDay: 'No melodies on this day.', emptyList: 'No melodies here yet.', emptyHint: 'Scan a drawing to start!',
+  exportTitle: 'Export PDF', expBoth: 'Drawings with sounds', expBothSub: 'Picture + notes, speed, scale', expDraw: 'Only drawings', expDrawSub: 'Big pictures to print', expSound: 'Only sounds', expSoundSub: 'Notes, drums and settings',
+  calTitle: 'Pick a day', play: 'Play', share: 'Share', del: 'Delete', delQ: 'Delete this melody?', delYes: 'Yes, delete', cancel: 'Cancel', by: 'by',
+  wordBack: 'Written on the back',
+  // report
+  repTitle: 'Report', perMonth: 'Melodies saved each month', variety: 'Different sounds used', instUse: 'Instruments used', noChildren: 'Add a child in Profile.',
+  // profile
+  profTitle: 'Profile', modify: 'Modify account', teacher: 'Teacher', childrenTitle: 'Children', addChild: 'Add a child folder', years: 'years', melodies: 'melodies', melody: 'melody',
+  groupsTitle: 'Groups of 3', groupsSub: 'For the shared sheet', newGroup: 'New group', shared: 'shared',
+  account: 'Account', email: 'Email', save: 'Save', ageLbl: 'Age', childTitle: 'Child folder', newChild: 'New child folder', delChild: 'Delete folder', delChildQ: 'Delete this folder?',
+  groupTitle: 'Group', groupName: 'Group name', members: 'Members', max3: 'Max 3 children in a group', delGroup: 'Delete group', delGroupQ: 'Delete this group?', pickKids: 'Tap to add or remove',
+  // settings
+  setTitle: 'Settings', device: 'Device', pairRow: 'Pair with the DIMO device', privacy: 'Privacy', consentRow: 'Parental consent',
+  privacyNote: 'Drawings stay on the DIMO device and in this app.', langSound: 'Language and sound', language: 'Language', sound: 'Sound', volume: 'Volume',
+  help: 'Help', helpRow: 'Help and tutorial', replay: 'Replay', replayRow: 'Watch the intro again',
+  helpItems: ['Draw lines with colors: each color is an instrument.', 'High on the sheet = high note. Low = low note.', 'Fill shapes in black: circle, triangle, diamond, rectangle make the drums.', 'Left to right is time, like reading.', 'Tap a cell of the drum matrix to add or remove a mark.'],
+  consentOffQ: 'Turn off consent? The app will stop until a grown-up says yes again.', turnOff: 'Turn off',
+  shareText: 'A melody made with DIMO', drums: ['Kick', 'Clap', 'Hi-hat', 'Snare'], inst: ['Flute', 'Violin', 'Piano', 'Guitar', 'Bass'],
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  monthsLong: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  wd: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], back: 'Back', close: 'Close',
+};
+const IT = {
+  tabHome: 'Home', tabLibrary: 'Libreria', tabReport: 'Report', tabProfile: 'Profilo', tabSettings: 'Impostazioni',
+  claim: 'Disegnalo.<br>Ascoltalo.', welcomeSub: 'I tuoi disegni diventano musica.', start: 'Inizia', next: 'Avanti', skip: 'Salta per ora',
+  consentTitle: 'Prima i grandi', consentText: 'Un genitore o un insegnante deve dire di sì prima di iniziare.',
+  consentCheck: 'Sono un genitore o un insegnante. Accetto che disegni e melodie siano salvati su questo telefono e sul dispositivo DIMO.',
+  consentNote: 'Niente viene condiviso se non tocchi Condividi.', agree: 'Accetto, continua',
+  pairTitle: 'Trova DIMO', pairText: 'Accendi DIMO e tienilo vicino.', searching: 'Cerco DIMO…', found: 'DIMO trovato!', pairBtn: 'Collega', paired: 'Collegato!', letsGo: 'Giochiamo',
+  pairSkip: 'Per ora usa la fotocamera del telefono',
+  homeTitle: 'Disegnalo.<br>Ascoltalo.', connected: 'Connesso', notPaired: 'Non collegato', sheetIn: 'Foglio in cornice', noSheet: 'Nessun foglio', pairNow: 'Collega',
+  waiting: 'Metti un disegno in DIMO', waitingSub: 'Poi tocca Scansiona.',
+  scanDevice: 'Scansiona il disegno', usePhone: 'Usa la fotocamera del telefono', scanning: 'Leggo colori e forme…',
+  yourMelody: 'La tua melodia', colorsLbl: 'Colori', shapesLbl: 'Forme', timeLbl: '← tempo →', highLbl: 'acuto ↑ · grave ↓',
+  drumTitle: 'Drum matrix', shapeHint: 'La forma dà il suono. La posizione dà il momento.', maxMarks: 'Solo 3 segni a testa!',
+  preview: 'Ascolta', stopPlay: 'Stop',
+  speed: 'Velocità', slow: 'Lento', fast: 'Veloce', scale: 'Scala', pentatonic: 'Pentatonica', major: 'Maggiore', minor: 'Minore', transpose: 'Trasporta',
+  rec: 'REC', recStop: 'Ferma REC', recDone: 'Registrazione pronta!', saveIt: 'Salva', scanAnother: 'Un altro',
+  noNotes: 'Nessun colore trovato. Prova pennarelli più marcati e più luce.', noSheetFound: 'Bordi del foglio non trovati: leggo tutta la foto.',
+  saveTitle: 'Salva la melodia', nameLbl: 'Nome', namePh: 'Canzone del sole', whoLbl: 'Chi l’ha fatta?', moodLbl: 'Umore', wordLbl: 'Parola sul retro', wordPh: 'Cosa hai scritto?', saveBtn: 'Salva', saved: 'Salvata nella Libreria!',
+  needName: 'Dai un nome', needWho: 'Scegli chi l’ha fatta',
+  libTitle: 'Libreria', exportPdf: 'Esporta PDF', allDrawings: 'Tutti i disegni con melodia', all: 'Tutti', last7: 'Ultimi 7 giorni', older: 'Più vecchi',
+  moodHappy: 'Felice', moodCalm: 'Calmo', moodSad: 'Triste', moodExcited: 'Carico',
+  emptyDay: 'Nessuna melodia in questo giorno.', emptyList: 'Ancora nessuna melodia qui.', emptyHint: 'Scansiona un disegno per iniziare!',
+  exportTitle: 'Esporta PDF', expBoth: 'Disegni con suoni', expBothSub: 'Disegno + note, velocità, scala', expDraw: 'Solo disegni', expDrawSub: 'Disegni grandi da stampare', expSound: 'Solo suoni', expSoundSub: 'Note, batteria e impostazioni',
+  calTitle: 'Scegli un giorno', play: 'Ascolta', share: 'Condividi', del: 'Elimina', delQ: 'Eliminare questa melodia?', delYes: 'Sì, elimina', cancel: 'Annulla', by: 'di',
+  wordBack: 'Scritto sul retro',
+  repTitle: 'Report', perMonth: 'Melodie salvate ogni mese', variety: 'Suoni diversi usati', instUse: 'Strumenti usati', noChildren: 'Aggiungi un bambino nel Profilo.',
+  profTitle: 'Profilo', modify: 'Modifica account', teacher: 'Insegnante', childrenTitle: 'Bambini', addChild: 'Aggiungi una cartella', years: 'anni', melodies: 'melodie', melody: 'melodia',
+  groupsTitle: 'Gruppi da 3', groupsSub: 'Per il foglio condiviso', newGroup: 'Nuovo gruppo', shared: 'condivise',
+  account: 'Account', email: 'Email', save: 'Salva', ageLbl: 'Età', childTitle: 'Cartella', newChild: 'Nuova cartella', delChild: 'Elimina cartella', delChildQ: 'Eliminare questa cartella?',
+  groupTitle: 'Gruppo', groupName: 'Nome del gruppo', members: 'Componenti', max3: 'Al massimo 3 bambini in un gruppo', delGroup: 'Elimina gruppo', delGroupQ: 'Eliminare questo gruppo?', pickKids: 'Tocca per aggiungere o togliere',
+  setTitle: 'Impostazioni', device: 'Dispositivo', pairRow: 'Collega il dispositivo DIMO', privacy: 'Privacy', consentRow: 'Consenso dei genitori',
+  privacyNote: 'I disegni restano sul dispositivo DIMO e in questa app.', langSound: 'Lingua e suono', language: 'Lingua', sound: 'Suono', volume: 'Volume',
+  help: 'Aiuto', helpRow: 'Aiuto e tutorial', replay: 'Rivedi', replayRow: 'Rivedi l’introduzione',
+  helpItems: ['Disegna linee colorate: ogni colore è uno strumento.', 'In alto sul foglio = nota acuta. In basso = nota grave.', 'Riempi forme in nero: cerchio, triangolo, rombo, rettangolo fanno la batteria.', 'Da sinistra a destra è il tempo, come leggere.', 'Tocca una casella della drum matrix per aggiungere o togliere un segno.'],
+  consentOffQ: 'Togliere il consenso? L’app si ferma finché un adulto non dice di nuovo sì.', turnOff: 'Togli',
+  shareText: 'Una melodia fatta con DIMO', drums: ['Cassa', 'Battimani', 'Charleston', 'Rullante'], inst: ['Flauto', 'Violino', 'Piano', 'Chitarra', 'Basso'],
+  months: ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'],
+  monthsLong: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
+  wd: ['L', 'M', 'M', 'G', 'V', 'S', 'D'], back: 'Indietro', close: 'Chiudi',
+};
+const DICT = { en: EN, it: IT };
+let lang = 'en';
+export const setLang = (l) => { lang = DICT[l] ? l : 'en'; document.documentElement.lang = lang; };
+export const getLang = () => lang;
+export const t = (k) => (DICT[lang][k] ?? EN[k] ?? k);

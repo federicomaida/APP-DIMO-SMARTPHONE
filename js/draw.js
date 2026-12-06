@@ -1,0 +1,198 @@
+// Disegni dell'app: icone a mano, forme delle percussioni, volti naïf, miniature dei disegni, grafici.
+// Tutto in SVG con i filtri #marker (pennarello) e #crayon (pastello a cera) definiti in index.html.
+
+export const INST = [
+  { key: 'flute', color: 'var(--i-flute)', hex: '#2fa64e' },
+  { key: 'violin', color: 'var(--i-violin)', hex: '#f2b705' },
+  { key: 'piano', color: 'var(--i-piano)', hex: '#2f6bd6' },
+  { key: 'guitar', color: 'var(--i-guitar)', hex: '#e3342c' },
+  { key: 'bass', color: 'var(--i-bass)', hex: '#141414' },
+];
+// ordine mostrato nelle letture (come nel brief): rosso chitarra, giallo violino, verde flauto, blu piano, nero basso
+export const INST_ORDER = [3, 1, 0, 2, 4];
+export const DRUM_KEYS = ['kick', 'clap', 'hat', 'snare'];
+
+/** numeri casuali ripetibili */
+export function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export const hash = (s) => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+
+// ---------------------------------------------------------------- icone (24 x 24, tratto a pennarello)
+const P = {
+  home: '<path d="M3.5 11.2 12 4l8.6 7.3"/><path d="M5.8 9.6v10.1h12.5V9.4"/><path d="M10 19.6v-5.4h4.1v5.5"/>',
+  library: '<path d="M3.4 6.6h6.2l1.6 2h9.4v10.8H3.5z"/><path d="M9.8 16.3v-4.6l4.6-1v4.4"/><circle cx="8.6" cy="16.4" r="1.3"/><circle cx="13.3" cy="15.2" r="1.3"/>',
+  report: '<path d="M3.6 3.8v16.4h16.8"/><path d="m6.6 15.6 3.9-4.6 3.3 2.7 5.4-6.6"/><circle cx="19.3" cy="7.1" r="0.6"/>',
+  profile: '<circle cx="12" cy="8.2" r="3.9"/><path d="M4.4 20.4c.7-4.1 3.7-6.3 7.6-6.3s6.9 2.1 7.7 6.3"/>',
+  settings: '<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9"/><circle cx="12" cy="12" r="6.6"/>',
+  camera: '<path d="M3.4 8h3.8l1.7-2.6h6.2L16.8 8h3.8v11H3.4z"/><circle cx="12" cy="13.3" r="3.6"/>',
+  play: '<path d="M7.2 4.6v14.8l12-7.4z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  share: '<path d="M12 15.2V3.6M7.6 8 12 3.6 16.4 8"/><path d="M5 12.4v8.1h14v-8.1"/>',
+  trash: '<path d="M4.4 6.6h15.2M9.3 6.4V4h5.4v2.4M6.3 6.8l1 13.6h9.4l1-13.6"/><path d="M10.2 10.4v6.4M13.8 10.4v6.4"/>',
+  calendar: '<rect x="3.6" y="5.2" width="16.8" height="15" rx="2"/><path d="M3.6 9.8h16.8M8 3.4v3.4M16 3.4v3.4"/>',
+  left: '<path d="M14.8 5.2 8 12l6.8 6.8"/>',
+  right: '<path d="M9.2 5.2 16 12l-6.8 6.8"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  check: '<path d="m4.6 12.6 4.6 4.6 10.2-10.4"/>',
+  export: '<path d="M6 3.4h8.4l3.8 3.9V20.6H6z"/><path d="M14.2 3.6v4h4M12.1 10.4v6.6M9.2 14.2l2.9 2.9 2.9-2.9"/>',
+  plus: '<path d="M12 4.8v14.4M4.8 12h14.4"/>',
+  minus: '<path d="M4.8 12h14.4"/>',
+  scan: '<path d="M3.6 8V4.2h3.8M16.6 4.2h3.8V8M20.4 16v3.8h-3.8M7.4 19.8H3.6V16"/><path d="M3.6 12h16.8"/>',
+  save: '<path d="M5 3.8h11.2l2.8 2.8v13.6H5z"/><path d="M8.2 3.9v4.6h6.6V3.9M8 20v-5.8h8V20"/>',
+  device: '<rect x="3.4" y="6.6" width="17.2" height="11.6" rx="2.4"/><path d="M8 18.2v2.2M16 18.2v2.2M9 3.6h6"/><circle cx="12" cy="12.4" r="2.6"/>',
+  chevron: '<path d="M9.4 5.6 15.8 12l-6.4 6.4"/>',
+  down: '<path d="M5.6 9.2 12 15.6l6.4-6.4"/>',
+  up: '<path d="M5.6 14.8 12 8.4l6.4 6.4"/>',
+  restart: '<path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.4"/><path d="M4.4 3.8v4.4h4.4"/>',
+};
+export const icon = (name, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || ''}</svg>`;
+
+/** macchia di pastello giallo dietro l'icona attiva della tab bar */
+export function blob(seed = 1, color = 'var(--yellow)') {
+  const r = rng(seed); const pts = [];
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; pts.push([26 + Math.cos(a) * (23 + r() * 3), 18 + Math.sin(a) * (14 + r() * 3)]); }
+  return `<svg class="blob" viewBox="0 0 52 36" aria-hidden="true"><path d="${smooth(pts)}" fill="${color}" filter="url(#chalk)"/></svg>`;
+}
+
+/** curva morbida chiusa che passa per i punti */
+function smooth(pts, closed = true) {
+  const n = pts.length; let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < (closed ? n : n - 1); i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d + (closed ? 'Z' : '');
+}
+
+// ---------------------------------------------------------------- forme delle percussioni
+export function shapePath(kind, s = 24) {
+  const h = s / 2, q = s * 0.38;
+  if (kind === 0) return `<circle cx="${h}" cy="${h}" r="${q}"/>`;
+  if (kind === 1) return `<path d="M${h} ${h - q}L${h + q} ${h + q * 0.78}H${h - q}Z"/>`;
+  if (kind === 2) return `<path d="M${h} ${h - q}L${h + q * 0.82} ${h}L${h} ${h + q}L${h - q * 0.82} ${h}Z"/>`;
+  return `<rect x="${h - q * 0.62}" y="${h - q}" width="${q * 1.24}" height="${q * 2}" rx="1.5"/>`;
+}
+export function shape(kind, { fill = 'none', stroke = 'var(--ink)', sw = 2.4, cls = '' } = {}) {
+  return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><g fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" filter="url(#marker)">${shapePath(kind)}</g></svg>`;
+}
+/** pallino di colore a pastello (strumento) */
+export function swatch(hex, on = true) {
+  return `<svg class="sw" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="${on ? hex : 'none'}" stroke="${on ? hex : '#cfcdc7'}" stroke-width="2.4" ${on ? 'filter="url(#crayon)"' : 'stroke-dasharray="3 3"'}/></svg>`;
+}
+
+// ---------------------------------------------------------------- volti naïf (come la locandina NoART)
+const FACE_COLORS = ['#ffd23a', '#2f6bd6', '#8a55d6', '#2fa64e', '#e3342c', '#f39bc0', '#f08a24'];
+const HAIR_COLORS = ['#141414', '#e3342c', '#2fa64e', '#ffd23a', '#2f6bd6', '#8a55d6', '#7a4a22'];
+export function face(seed, size = 140, rot = 0) {
+  const r = rng(seed);
+  const pick = (a) => a[Math.floor(r() * a.length)];
+  const skin = pick(FACE_COLORS); let hair = pick(HAIR_COLORS); if (hair === skin) hair = '#141414';
+  const pts = []; const n = 11;
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; pts.push([70 + Math.cos(a) * (40 + r() * 9), 76 + Math.sin(a) * (50 + r() * 8)]); }
+  const ey = 66 + r() * 8, ex = 18 + r() * 6, er = 9 + r() * 5;
+  const eye = (x) => `<ellipse cx="${x}" cy="${ey}" rx="${er + 3}" ry="${er}" fill="#fff" stroke="#141414" stroke-width="3"/><circle cx="${x + (r() - .5) * 6}" cy="${ey + 1}" r="${3.5 + r() * 2}" fill="#141414"/>`;
+  const mw = 16 + r() * 14, my = 108 + r() * 6;
+  const teeth = r() > 0.45;
+  const mouth = teeth
+    ? `<rect x="${70 - mw}" y="${my - 7}" width="${mw * 2}" height="15" rx="5" fill="#fff" stroke="#141414" stroke-width="3"/><path d="M${70 - mw / 3} ${my - 7}v15M${70} ${my - 7}v15M${70 + mw / 3} ${my - 7}v15" stroke="#141414" stroke-width="2"/>`
+    : `<path d="M${70 - mw} ${my - 4} Q70 ${my + 14} ${70 + mw} ${my - 4}" fill="none" stroke="#141414" stroke-width="3.5" stroke-linecap="round"/>`;
+  const hairs = [];
+  for (let i = 0; i < 9; i++) {
+    const x = 34 + i * 9 + r() * 4, y = 30 + Math.abs(i - 4) * 4 + r() * 4;
+    hairs.push(`M${x} ${y + 10} q${(r() - .5) * 14} ${-14 - r() * 10} ${(r() - .5) * 10} ${-24 - r() * 8}`);
+  }
+  return `<svg width="${size}" height="${size * 1.1}" viewBox="0 0 140 154" aria-hidden="true" style="transform:rotate(${rot}deg)">
+    <g filter="url(#crayon)"><path d="${smooth(pts)}" fill="${skin}"/>
+    <path d="${hairs.join(' ')}" stroke="${hair}" stroke-width="7" stroke-linecap="round" fill="none"/></g>
+    <g filter="url(#marker)">
+      <path d="M${70 - ex - 14} ${ey - er - 8} l22 ${(r() - .5) * 8} M${70 + ex - 8} ${ey - er - 8 + (r() - .5) * 6} l22 ${(r() - .5) * 8}" stroke="#141414" stroke-width="4" stroke-linecap="round"/>
+      ${eye(70 - ex)}${eye(70 + ex)}
+      <path d="M70 ${ey + 8} l-5 18 h9" fill="none" stroke="#141414" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      ${mouth}
+    </g></svg>`;
+}
+/** cornice di volti intorno allo schermo, come la locandina NoART */
+export function facesFrame(seed = 1, n = 7) {
+  const spots = [[-44, -40, -12], [124, -70, 8], [282, -36, -6], [-104, 520, 10], [330, 560, -12]];
+  return `<div class="faces-frame">${spots.slice(0, n).map(([x, y, rot], i) => `<div style="position:absolute;left:${x}px;top:${y}px">${face(seed * 31 + i, 150, rot)}</div>`).join('')}</div>`;
+}
+/** illustrazione per gli stati vuoti */
+export function emptyArt(seed = 3) {
+  return `<div class="row" style="justify-content:center;gap:0">${face(seed, 96, -8)}${face(seed + 1, 96, 6)}${face(seed + 2, 96, -4)}</div>`;
+}
+
+// ---------------------------------------------------------------- miniatura del disegno (dalle note lette)
+export function drawingSVG(m, cls = 'drawing') {
+  const r = rng(hash(m.id));
+  const cols = m.cols; // [[inst, y*100], ...] per colonna
+  const strokes = [];
+  for (let inst = 0; inst < 5; inst++) {
+    let path = '', prev = null;
+    for (let c = 0; c < cols.length; c++) {
+      const ns = cols[c].filter((n) => n[0] === inst);
+      if (!ns.length) { prev = null; continue; }
+      const y = ns[0][1];
+      const x = 6 + ((c + 0.5) / 64) * 285, yy = 6 + (1 - y / 100) * 198;
+      if (prev && Math.abs(prev[1] - yy) < 30) path += ` L${x.toFixed(1)} ${yy.toFixed(1)}`;
+      else path += ` M${x.toFixed(1)} ${yy.toFixed(1)} l0.1 0`;
+      prev = [x, yy];
+    }
+    if (path) strokes.push(`<path d="${path}" stroke="${INST[inst].hex}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`);
+  }
+  const shapes = [];
+  (m.grid || []).forEach((row, k) => row.forEach((on, s) => {
+    if (!on) return;
+    const x = 6 + ((s + 0.5) / 8) * 285 - 10, y = 20 + r() * 150;
+    shapes.push(`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(0.9)" fill="#141414">${shapePath(k, 24)}</g>`);
+  }));
+  return `<svg class="${cls}" viewBox="0 0 297 210" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="297" height="210" fill="#fff"/><g filter="url(#crayon)">${strokes.join('')}${shapes.join('')}</g></svg>`;
+}
+export const thumbHTML = (m) => (m.thumb ? `<img src="${m.thumb}" alt="">` : drawingSVG(m));
+
+// ---------------------------------------------------------------- grafici a pastello
+function roughRect(x, y, w, h, r) {
+  const j = () => (r() - 0.5) * 2.4;
+  return `M${x + j()} ${y + h} L${x + j()} ${y + j()} L${x + w + j()} ${y + j()} L${x + w + j()} ${y + h}Z`;
+}
+export function barChart(labels, values, { color = '#ffd23a', h = 180 } = {}) {
+  const W = 358, top = 24, bottom = 28, max = Math.max(1, ...values), r = rng(values.join('').length + 7);
+  const bw = (W - 16) / labels.length;
+  const bars = values.map((v, i) => {
+    const bh = ((h - top - bottom) * v) / max, x = 8 + i * bw + bw * 0.18, y = h - bottom - bh;
+    return `${v ? `<path d="${roughRect(x, y, bw * 0.64, bh, r)}" fill="${color}" stroke="#141414" stroke-width="2.4" filter="url(#crayon)"/>` : ''}
+      <text class="val" x="${x + bw * 0.32}" y="${y - 6}" text-anchor="middle">${v}</text>
+      <text x="${x + bw * 0.32}" y="${h - 8}" text-anchor="middle">${labels[i]}</text>`;
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img"><path d="M4 ${h - bottom} H${W - 4}" stroke="#141414" stroke-width="2.4" filter="url(#marker)"/>${bars}</svg>`;
+}
+export function lineChart(labels, values, { h = 180, max = 9 } = {}) {
+  const W = 358, top = 24, bottom = 28, left = 12;
+  const step = labels.length > 1 ? (W - left * 2) / (labels.length - 1) : 0;
+  const pts = values.map((v, i) => [left + i * step, h - bottom - ((h - top - bottom) * v) / max]);
+  const line = pts.length > 1 ? `<path d="${pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="#2f6bd6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#crayon)"/>` : '';
+  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#ffd23a" stroke="#141414" stroke-width="2.4" filter="url(#marker)"/><text class="val" x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${labels[i]}</text>`).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img"><path d="M4 ${h - bottom} H${W - 4}" stroke="#141414" stroke-width="2.4" filter="url(#marker)"/>${line}${dots}</svg>`;
+}
+export function hBarChart(rows) {
+  const W = 358, rowH = 44, h = rows.length * rowH + 8, labelW = 84, max = Math.max(1, ...rows.map((r) => r.value)), r = rng(rows.length * 13 + max);
+  const body = rows.map((row, i) => {
+    const y = 8 + i * rowH, bw = ((W - labelW - 44) * row.value) / max;
+    return `<text x="0" y="${y + 22}" style="font-size:14px;fill:#141414;font-weight:700">${row.label}</text>
+      ${row.value ? `<path d="M${labelW} ${y + 6 + (r() - .5) * 2} L${labelW + bw} ${y + 4 + (r() - .5) * 3} L${labelW + bw + (r() - .5) * 3} ${y + 28} L${labelW} ${y + 30}Z" fill="${row.color}" stroke="#141414" stroke-width="2.2" filter="url(#crayon)"/>` : ''}
+      <text class="val" x="${labelW + bw + 10}" y="${y + 25}">${row.value}</text>`;
+  }).join('');
+  return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img">${body}</svg>`;
+}
+
+/** il dispositivo DIMO disegnato a mano (onboarding, accoppiamento) */
+export function deviceArt(on = false) {
+  return `<svg class="device-art" viewBox="0 0 220 150" aria-hidden="true"><g filter="url(#marker)" fill="none" stroke="#141414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 40h192v96H14z" fill="#fff"/><path d="M40 52h140v72H40z"/><path d="M98 40V14h24v26"/>
+    <circle cx="110" cy="22" r="5" fill="${on ? '#ffd23a' : '#fff'}"/>
+    <path d="M52 112c18-30 30 10 48-18s34 12 46-10 18 6 26-4" stroke="#141414"/>
+    ${[0, 1, 2, 3].map((i) => `<rect x="${186 + 0}" y="${50 + i * 18}" width="12" height="12" rx="3" ${i % 2 ? 'fill="#141414"' : ''}/>`).join('')}
+  </g>${on ? '<g filter="url(#crayon)"><path d="M110 4 L104 -6M118 6l8-8M102 8l-10-6" stroke="#ffd23a" stroke-width="5" stroke-linecap="round"/></g>' : ''}</svg>`;
+}

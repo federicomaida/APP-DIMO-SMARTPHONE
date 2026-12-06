@@ -1,0 +1,42 @@
+/** Nucleo di DIMO per il browser: lettura della foto e calcolo del suono. Compilato in js/dimo-core.js */
+import { detectSheets, defaultQuads } from './detect';
+import { readSheet, rectifySheet, COLS, ROWS, SheetColumns } from './sheet';
+import { readMatrix } from './matrix';
+import { findShapes, FoundShape } from './shapes';
+import { renderLoop, barDur, SR, encodeWav } from './render';
+import { SCALES, defaultParams } from './params';
+import type { RGBAImage, Quad } from './image';
+
+export const STEPS = 8;
+const READ = { x: 6, y: 6, w: 285, h: 198 };
+
+/** Legge una foto: foglio (melodia), forme piene e matrice fisica (percussioni a 8 passi). */
+export function analyze(img: RGBAImage) {
+  const det = detectSheets(img);
+  const sheet: Quad = det.sheet ?? [
+    { x: 0, y: 0 }, { x: img.width, y: 0 }, { x: img.width, y: img.height }, { x: 0, y: img.height },
+  ];
+  let cols: SheetColumns = readSheet(img, sheet);
+  const shapes: FoundShape[] = findShapes(img, sheet, STEPS);
+  // le forme piene suonano la batteria: le tolgo dalla melodia
+  if (shapes.length) {
+    cols = cols.map((notes, c) => {
+      const x = (READ.x + ((c + 0.5) / COLS) * READ.w) / 297;
+      return notes.filter((n) => {
+        const y = (READ.y + (1 - n.y) * READ.h) / 210;
+        return !shapes.some((s) => x >= s.x0 - 0.01 && x <= s.x1 + 0.01 && y >= s.y0 - 0.01 && y <= s.y1 + 0.01);
+      });
+    });
+  }
+  const grid: boolean[][] = [0, 1, 2, 3].map(() => new Array(STEPS).fill(false));
+  for (const s of shapes) grid[s.kind][s.step] = true;
+  if (det.matrix) {
+    const g16 = readMatrix(img, det.matrix);
+    for (let r = 0; r < 4; r++) for (let st = 0; st < STEPS; st++) if (g16[r][st * 2] || g16[r][st * 2 + 1]) grid[r][st] = true;
+  }
+  const colors = [0, 1, 2, 3, 4].map((i) => cols.some((c) => c.some((n) => n.inst === i)));
+  const shapeKinds = [0, 1, 2, 3].map((k) => grid[k].some(Boolean));
+  return { cols, grid, colors, shapeKinds, shapes, foundSheet: !!det.sheet, foundMatrix: !!det.matrix, rectified: rectifySheet(img, sheet, 594, 420) };
+}
+
+export { renderLoop, encodeWav, barDur, SR, SCALES, defaultParams, COLS, ROWS, defaultQuads };
