@@ -24,7 +24,7 @@
   --hand: "Gochi Hand", "Comic Sans MS", cursive;
   --sans: "Inter", "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
   --m: 16px;
-  --tab-h: 72px;
+  --tab-h: 96px;
   --r: 16px;
 }
 
@@ -100,13 +100,22 @@ svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--ink); s
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 hr.sep { border: 0; border-top: 1px solid var(--line-soft); margin: 24px 0; }
 
-/* ---------- tab bar: solo navigazione, 3 voci. Attiva bianca e più grande, le altre grigie ---------- */
-.tabbar { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 20; height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding: 8px 8px calc(env(safe-area-inset-bottom) + 8px); background: #ecebe7; border-top: 2px solid var(--ink); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: center; }
-.tab { border: 2px solid transparent; background: #ecebe7; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 52px; font: 600 13px/1 var(--sans); color: #5f5d58; transition: transform .15s; }
+/* ---------- tab bar a pillola che galleggia in basso (dal bozzetto): contenitore grigio scuro,
+   voci non attive grigio chiaro, voce attiva bianca, più larga e più alta ---------- */
+.tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 20;
+  width: calc(100% - 24px); max-width: 406px; height: 72px; padding: 8px; border-radius: 36px; background: #4b4a47; border: 2px solid var(--ink);
+  display: flex; align-items: center; gap: 8px; }
+.tab { flex: 1 1 0; min-width: 0; height: 48px; border: 2px solid var(--ink); border-radius: 24px; background: #d9d7d2; color: #3d3c39;
+  display: flex; align-items: center; justify-content: center; gap: 6px; font: 700 13px/1 var(--sans); padding: 0 10px;
+  transition: flex-grow .2s ease, height .2s ease, background-color .2s ease; }
 .tab .ico { display: grid; place-items: center; }
-.tab .ico svg { width: 24px; height: 24px; stroke: #5f5d58; }
-.tab[aria-current="page"] { background: var(--white); border-color: var(--ink); color: var(--ink); font-weight: 800; transform: scale(1.08); }
-.tab[aria-current="page"] .ico svg { stroke: var(--ink); }
+.tab .ico svg { width: 22px; height: 22px; stroke: #3d3c39; }
+.tab .lbl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab:not([aria-current="page"]) .lbl { display: none; }   /* le non attive mostrano solo l'icona, come nel bozzetto */
+.tab[aria-current="page"] { flex-grow: 1.7; height: 56px; background: var(--white); color: var(--ink); font-size: 15px; font-weight: 800; }
+.tab[aria-current="page"] .ico svg { stroke: var(--ink); width: 24px; height: 24px; }
+.tab:active { transform: scale(0.97); }
+.tab:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 
 /* ---------- Home ---------- */
 .frame { position: relative; aspect-ratio: 297 / 210; border: 2px dashed var(--ink); border-radius: var(--r); overflow: hidden; display: grid; place-items: center; text-align: center; background: var(--fill); }

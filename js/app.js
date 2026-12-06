@@ -76,8 +76,8 @@ function header(title, back = null) {
 function tabbar() {
   const tabs = [['home', 'home', 'tabHome'], ['library', 'library', 'tabLibrary'], ['report', 'report', 'tabReport']];
   return `<nav class="tabbar" aria-label="Main">${tabs.map(([k, ic, lb]) => `
-    <button class="tab" data-a="tab" data-k="${k}" ${!S.profile && S.tab === k ? 'aria-current="page"' : ''}>
-      <span class="ico">${icon(ic)}</span><span>${t(lb)}</span></button>`).join('')}</nav>`;
+    <button class="tab" data-a="tab" data-k="${k}" aria-label="${t(lb)}" ${!S.profile && !S.sub && S.tab === k ? 'aria-current="page"' : ''}>
+      <span class="ico">${icon(ic)}</span><span class="lbl">${t(lb)}</span></button>`).join('')}</nav>`;
 }
 
 // ================================================================ onboarding (3 passi, tutti con i volti naïf)
