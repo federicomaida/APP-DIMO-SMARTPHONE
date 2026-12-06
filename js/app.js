@@ -411,7 +411,7 @@ function report() {
     <section class="pick-panel" aria-labelledby="pick-h">
       ${pickHead}
       ${scroller}
-      <div class="sel-info"><div class="grow"><p class="h2">${esc(sel.name)}</p><p class="small">${esc(info)}</p></div>
+      <div class="sel-info">${isKids ? kidAvatar(sel.photo, 56, sel.name) : ''}<div class="grow"><p class="h2">${esc(sel.name)}</p><p class="small">${esc(info)}</p></div>
         <button class="btn compact" data-a="${isKids ? 'child-edit' : 'group-edit'}" data-id="${sel.id}">${icon('edit')}${t('edit')}</button></div>
     </section>
     <section class="chart-card stack"><h2 class="chart-title">${t('perMonth')}</h2>${barChart(labels, perMonth, { label: t('perMonth') })}</section>
@@ -451,9 +451,32 @@ function accountForm() {
   return `${header(t('modify'), 'sub-back')}<div class="stack-24">${field('f-name', t('nameLbl'), db.account.name)}${field('f-email', t('email'), db.account.email, { type: 'email' })}
     <button class="btn primary" data-a="account-save">${t('save')}</button></div>`;
 }
+// foto del bambino: se manca, avatar standard (cerchio bianco con sagoma grigia)
+const AVATAR_STD = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#5f5f5f"/><circle cx="50" cy="50" r="42" fill="#fff"/><circle cx="50" cy="35" r="14" fill="none" stroke="#5f5f5f" stroke-width="2.6"/><path d="M28 77 V71 a22 22 0 0 1 44 0 V77" fill="none" stroke="#5f5f5f" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+function kidAvatar(photo, size = 56, name = '') {
+  return `<span class="kid-av" style="--s:${size}px">${photo ? `<img src="${photo}" alt="${esc(name)}">` : AVATAR_STD}</span>`;
+}
+function resizePhoto(file, max = 320) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = max;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, max, max);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = ko; img.src = url;
+  });
+}
 function childForm() {
   const id = S.sub.id, c = childById(id) || { name: '', age: 8 };
-  return `${header(id ? t('childTitle') : t('newChild'), 'sub-back')}<div class="stack-24">${field('f-name', t('nameLbl'), S.sub.name ?? c.name, { err: S.sub.err })}${field('f-age', t('ageLbl'), c.age, { type: 'number' })}
+  const photo = S.sub.photo !== undefined ? S.sub.photo : c.photo || '';
+  return `${header(id ? t('childTitle') : t('newChild'), 'sub-back')}<div class="stack-24">
+    <div class="photo-pick">${kidAvatar(photo, 112, c.name)}
+      <div class="photo-btns">
+        <label class="btn compact file-btn">${icon('camera')}${photo ? t('changePhoto') : t('addPhoto')}<input type="file" accept="image/*" data-a="kid-photo" class="vh"></label>
+        ${photo ? `<button class="btn compact" data-a="kid-photo-rm">${icon('trash')}${t('removePhoto')}</button>` : `<p class="small">${t('photoHint')}</p>`}
+      </div></div>
+    ${field('f-name', t('nameLbl'), S.sub.name ?? c.name, { err: S.sub.err })}${field('f-age', t('ageLbl'), S.sub.age ?? c.age, { type: 'number' })}
     <button class="btn primary" data-a="child-save">${t('save')}</button>
     ${id ? `<button class="btn danger" data-a="child-del">${icon('trash')}${t('delChild')}</button>` : ''}</div>`;
 }
@@ -728,9 +751,11 @@ document.addEventListener('click', async (e) => {
     case 'child-save': {
       const name = val('f-name').trim(), age = Math.max(5, Math.min(14, parseInt(val('f-age'), 10) || 8));
       if (!name) { S.sub.err = t('needName').replace('melody', 'folder').replace('melodia', 'cartella'); S.sub.name = ''; S.focus = '#f-name'; render(); break; }
-      if (S.sub.id) Object.assign(childById(S.sub.id), { name, age }); else db.children.push({ id: uid(), name, age });
+      const photo = S.sub.photo !== undefined ? S.sub.photo : childById(S.sub.id)?.photo || '';
+      if (S.sub.id) Object.assign(childById(S.sub.id), { name, age, photo }); else db.children.push({ id: uid(), name, age, photo });
       persist(); go(() => { S.sub = null; }); break;
     }
+    case 'kid-photo-rm': S.sub.name = val('f-name'); S.sub.age = val('f-age'); S.sub.photo = ''; render(); break;
     case 'child-del':
       if (await confirmDialog(t('delChildQ'), t('delYes'))) {
         const cid = S.sub.id; db.children = db.children.filter((c) => c.id !== cid);
@@ -779,6 +804,10 @@ document.addEventListener('change', async (e) => {
   const el = e.target, a = el.dataset.a;
   if (el.id === 'cam' && el.files?.[0]) { scan(el.files[0]); el.value = ''; }
   if (a === 'bpm') refreshPlay();
+  if (a === 'kid-photo' && el.files?.[0]) {
+    try { S.sub.photo = await resizePhoto(el.files[0]); } catch { toast(t('photoErr')); }
+    S.sub.name = val('f-name'); S.sub.age = val('f-age'); render();
+  }
   if (a === 'set-consent') {
     if (el.checked) { db.settings.consent = true; persist(); return; }
     if (await confirmDialog(t('consentOffQ'), t('turnOff'))) { audio.stop(); db.settings.consent = false; S.onb.checked = false; persist(); render(); }

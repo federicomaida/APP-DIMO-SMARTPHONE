@@ -46,7 +46,7 @@ const EN = {
   // profile
   profTitle: 'Profile', modify: 'Modify account', teacher: 'Teacher', childrenTitle: 'Children', addChild: 'Add a child folder', years: 'years', melodies: 'melodies',
   groupsTitle: 'Groups', groupsSub: 'For the shared sheet', newGroup: 'New group', shared: 'shared',
-  account: 'Account', email: 'Email', save: 'Save', ageLbl: 'Age', childTitle: 'Child folder', newChild: 'New child folder', delChild: 'Delete folder', delChildQ: 'Delete this folder? Its melodies stay in the Library.',
+  account: 'Account', email: 'Email', save: 'Save', ageLbl: 'Age', childTitle: 'Child folder', addPhoto: 'Add photo', changePhoto: 'Change photo', removePhoto: 'Remove photo', photoHint: 'Optional. It stays on this phone.', photoErr: 'Could not open that image', newChild: 'New child folder', delChild: 'Delete folder', delChildQ: 'Delete this folder? Its melodies stay in the Library.',
   groupTitle: 'Group', groupName: 'Group name', members: 'Members', max3: 'A group has up to 4 children.', delGroup: 'Delete group', delGroupQ: 'Delete this group?', pickKids: 'Tap a name to add or remove it.',
   // impostazioni (dentro Profile)
   setTitle: 'Settings', language: 'Language', privacy: 'Privacy', consentRow: 'Parental consent',
@@ -100,7 +100,7 @@ const IT = {
   repTitle: 'Report', childLbl: 'Bambino', perMonth: 'Melodie salvate ogni mese', variety: 'Suoni diversi usati', varietyNote: 'Colori e forme usati, fino a 9', instUse: 'Strumenti usati', noChildren: 'Aggiungi un bambino nel tuo profilo.',
   profTitle: 'Profilo', modify: 'Modifica account', teacher: 'Insegnante', childrenTitle: 'Bambini', addChild: 'Aggiungi una cartella', years: 'anni', melodies: 'melodie',
   groupsTitle: 'Gruppi', groupsSub: 'Per il foglio condiviso', newGroup: 'Nuovo gruppo', shared: 'condivise',
-  account: 'Account', email: 'Email', save: 'Salva', ageLbl: 'Età', childTitle: 'Cartella', newChild: 'Nuova cartella', delChild: 'Elimina cartella', delChildQ: 'Eliminare questa cartella? Le sue melodie restano nella Libreria.',
+  account: 'Account', email: 'Email', save: 'Salva', ageLbl: 'Età', childTitle: 'Cartella', addPhoto: 'Aggiungi foto', changePhoto: 'Cambia foto', removePhoto: 'Rimuovi foto', photoHint: 'Facoltativa. Resta su questo telefono.', photoErr: 'Impossibile aprire questa immagine', newChild: 'Nuova cartella', delChild: 'Elimina cartella', delChildQ: 'Eliminare questa cartella? Le sue melodie restano nella Libreria.',
   groupTitle: 'Gruppo', groupName: 'Nome del gruppo', members: 'Componenti', max3: 'Un gruppo ha al massimo 4 bambini.', delGroup: 'Elimina gruppo', delGroupQ: 'Eliminare questo gruppo?', pickKids: 'Tocca un nome per aggiungerlo o toglierlo.',
   setTitle: 'Impostazioni', language: 'Lingua', privacy: 'Privacy', consentRow: 'Consenso dei genitori',
   privacyNote: 'I disegni restano sul dispositivo DIMO e in questa app.', volumeNote: 'Per cambiare il volume usa i tasti del telefono.',
