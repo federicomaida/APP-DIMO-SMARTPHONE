@@ -44,7 +44,7 @@ const EN = {
   repTitle: 'Report', childLbl: 'Child', perMonth: 'Melodies saved each month', variety: 'Different sounds used', varietyNote: 'Colors and shapes used, up to 9', instUse: 'Instruments used', noChildren: 'Add a child in your profile.',
   // profile
   profTitle: 'Profile', modify: 'Modify account', teacher: 'Teacher', childrenTitle: 'Children', addChild: 'Add a child folder', years: 'years', melodies: 'melodies',
-  groupsTitle: 'Groups of 4', groupsSub: 'For the shared sheet', newGroup: 'New group', shared: 'shared',
+  groupsTitle: 'Groups', groupsSub: 'For the shared sheet', newGroup: 'New group', shared: 'shared',
   account: 'Account', email: 'Email', save: 'Save', ageLbl: 'Age', childTitle: 'Child folder', newChild: 'New child folder', delChild: 'Delete folder', delChildQ: 'Delete this folder? Its melodies stay in the Library.',
   groupTitle: 'Group', groupName: 'Group name', members: 'Members', max3: 'A group has up to 4 children.', delGroup: 'Delete group', delGroupQ: 'Delete this group?', pickKids: 'Tap a name to add or remove it.',
   // impostazioni (dentro Profile)
@@ -97,7 +97,7 @@ const IT = {
   wordBack: 'Scritto sul retro', close: 'Chiudi',
   repTitle: 'Report', childLbl: 'Bambino', perMonth: 'Melodie salvate ogni mese', variety: 'Suoni diversi usati', varietyNote: 'Colori e forme usati, fino a 9', instUse: 'Strumenti usati', noChildren: 'Aggiungi un bambino nel tuo profilo.',
   profTitle: 'Profilo', modify: 'Modifica account', teacher: 'Insegnante', childrenTitle: 'Bambini', addChild: 'Aggiungi una cartella', years: 'anni', melodies: 'melodie',
-  groupsTitle: 'Gruppi da 4', groupsSub: 'Per il foglio condiviso', newGroup: 'Nuovo gruppo', shared: 'condivise',
+  groupsTitle: 'Gruppi', groupsSub: 'Per il foglio condiviso', newGroup: 'Nuovo gruppo', shared: 'condivise',
   account: 'Account', email: 'Email', save: 'Salva', ageLbl: 'Età', childTitle: 'Cartella', newChild: 'Nuova cartella', delChild: 'Elimina cartella', delChildQ: 'Eliminare questa cartella? Le sue melodie restano nella Libreria.',
   groupTitle: 'Gruppo', groupName: 'Nome del gruppo', members: 'Componenti', max3: 'Un gruppo ha al massimo 4 bambini.', delGroup: 'Elimina gruppo', delGroupQ: 'Eliminare questo gruppo?', pickKids: 'Tocca un nome per aggiungerlo o toglierlo.',
   setTitle: 'Impostazioni', language: 'Lingua', privacy: 'Privacy', consentRow: 'Consenso dei genitori',
