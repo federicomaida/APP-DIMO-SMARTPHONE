@@ -1,7 +1,8 @@
 // Testi dell'app: inglese (predefinito) e italiano. Microcopy brevi, con verbi d'azione.
 const EN = {
   tabHome: 'Home', tabLibrary: 'Library', tabReport: 'Report',
-  profileBtn: 'Profile and settings',
+  profileBtn: 'Profile and settings', goHome: 'DIMO, go to Home and scan', scrollL: 'Scroll left', scrollR: 'Scroll right',
+  scoreTitle: 'Score', scoreHint: 'Dots are short notes, long shapes are long notes. Drums play too.', scoreAlt: (n) => `Score in 4 quarters with ${n} notes`, photoTitle: 'Your drawing',
   // onboarding
   claim: 'Draw it.<br>Hear it.', welcomeSub: 'Your drawings become music.', start: 'Start', next: 'Continue', back: 'Back',
   stepOf: (a, b) => `Step ${a} of ${b}`,
@@ -41,9 +42,9 @@ const EN = {
   repTitle: 'Report', childLbl: 'Child', perMonth: 'Melodies saved each month', variety: 'Different sounds used', varietyNote: 'Colors and shapes used, up to 9', instUse: 'Instruments used', noChildren: 'Add a child in your profile.',
   // profile
   profTitle: 'Profile', modify: 'Modify account', teacher: 'Teacher', childrenTitle: 'Children', addChild: 'Add a child folder', years: 'years', melodies: 'melodies',
-  groupsTitle: 'Groups of 3', groupsSub: 'For the shared sheet', newGroup: 'New group', shared: 'shared',
+  groupsTitle: 'Groups of 4', groupsSub: 'For the shared sheet', newGroup: 'New group', shared: 'shared',
   account: 'Account', email: 'Email', save: 'Save', ageLbl: 'Age', childTitle: 'Child folder', newChild: 'New child folder', delChild: 'Delete folder', delChildQ: 'Delete this folder? Its melodies stay in the Library.',
-  groupTitle: 'Group', groupName: 'Group name', members: 'Members', max3: 'A group has up to 3 children.', delGroup: 'Delete group', delGroupQ: 'Delete this group?', pickKids: 'Tap a name to add or remove it.',
+  groupTitle: 'Group', groupName: 'Group name', members: 'Members', max3: 'A group has up to 4 children.', delGroup: 'Delete group', delGroupQ: 'Delete this group?', pickKids: 'Tap a name to add or remove it.',
   // impostazioni (dentro Profile)
   setTitle: 'Settings', language: 'Language', privacy: 'Privacy', consentRow: 'Parental consent',
   privacyNote: 'Drawings stay on the DIMO device and in this app.', volumeNote: 'To change the volume, use the buttons on your phone.',
@@ -57,7 +58,8 @@ const EN = {
 };
 const IT = {
   tabHome: 'Home', tabLibrary: 'Libreria', tabReport: 'Report',
-  profileBtn: 'Profilo e impostazioni',
+  profileBtn: 'Profilo e impostazioni', goHome: 'DIMO, torna alla Home per scansionare', scrollL: 'Scorri a sinistra', scrollR: 'Scorri a destra',
+  scoreTitle: 'Spartito', scoreHint: 'I pallini sono note brevi, le forme lunghe note lunghe. Suona anche la batteria.', scoreAlt: (n) => `Spartito in 4 quarti con ${n} note`, photoTitle: 'Il tuo disegno',
   claim: 'Disegnalo.<br>Ascoltalo.', welcomeSub: 'I tuoi disegni diventano musica.', start: 'Inizia', next: 'Continua', back: 'Indietro',
   stepOf: (a, b) => `Passo ${a} di ${b}`,
   consentTitle: 'Prima i grandi', consentText: 'Un genitore o un insegnante deve dire di sì prima di iniziare.',
@@ -91,9 +93,9 @@ const IT = {
   wordBack: 'Scritto sul retro', close: 'Chiudi',
   repTitle: 'Report', childLbl: 'Bambino', perMonth: 'Melodie salvate ogni mese', variety: 'Suoni diversi usati', varietyNote: 'Colori e forme usati, fino a 9', instUse: 'Strumenti usati', noChildren: 'Aggiungi un bambino nel tuo profilo.',
   profTitle: 'Profilo', modify: 'Modifica account', teacher: 'Insegnante', childrenTitle: 'Bambini', addChild: 'Aggiungi una cartella', years: 'anni', melodies: 'melodie',
-  groupsTitle: 'Gruppi da 3', groupsSub: 'Per il foglio condiviso', newGroup: 'Nuovo gruppo', shared: 'condivise',
+  groupsTitle: 'Gruppi da 4', groupsSub: 'Per il foglio condiviso', newGroup: 'Nuovo gruppo', shared: 'condivise',
   account: 'Account', email: 'Email', save: 'Salva', ageLbl: 'Età', childTitle: 'Cartella', newChild: 'Nuova cartella', delChild: 'Elimina cartella', delChildQ: 'Eliminare questa cartella? Le sue melodie restano nella Libreria.',
-  groupTitle: 'Gruppo', groupName: 'Nome del gruppo', members: 'Componenti', max3: 'Un gruppo ha al massimo 3 bambini.', delGroup: 'Elimina gruppo', delGroupQ: 'Eliminare questo gruppo?', pickKids: 'Tocca un nome per aggiungerlo o toglierlo.',
+  groupTitle: 'Gruppo', groupName: 'Nome del gruppo', members: 'Componenti', max3: 'Un gruppo ha al massimo 4 bambini.', delGroup: 'Elimina gruppo', delGroupQ: 'Eliminare questo gruppo?', pickKids: 'Tocca un nome per aggiungerlo o toglierlo.',
   setTitle: 'Impostazioni', language: 'Lingua', privacy: 'Privacy', consentRow: 'Consenso dei genitori',
   privacyNote: 'I disegni restano sul dispositivo DIMO e in questa app.', volumeNote: 'Per cambiare il volume usa i tasti del telefono.',
   help: 'Aiuto', helpRow: 'Aiuto e tutorial', replayRow: 'Rivedi l’introduzione', replay: 'Rivedi',

@@ -13,7 +13,7 @@
 | Home | Riquadro di attesa, *Scan the drawing* e *Use phone camera instead*, linea che scorre durante la scansione. Dopo: melodia letta, colori (5 strumenti) e forme (4 percussioni) accesi o spenti, drum matrix a 8 passi, Preview and play, Speed, Scale (Pentatonic, Major, Minor), Transpose, REC, Save it, Scan another |
 | Library | Pulsante All e due menu a tendina (dropdown) When e Mood, filtri attivi come tag rimovibili, calendario mensile con puntini, scheda con Play, Share, Delete, Export PDF in fondo |
 | Report | Selettore dei bambini e tre grafici: melodie per mese, varietà di suoni, uso dei 5 strumenti |
-| Profile (icona in alto a destra) | Account, cartelle dei bambini, gruppi da 3 e impostazioni: lingua EN/IT, consenso dei genitori, aiuto, rivedi l'introduzione |
+| Profile (icona in alto a destra) | Account, cartelle dei bambini, gruppi da 4 e impostazioni: lingua EN/IT, consenso dei genitori, aiuto, rivedi l'introduzione |
 
 ## Regole del disegno
 

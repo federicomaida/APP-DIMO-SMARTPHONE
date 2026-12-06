@@ -52,25 +52,27 @@ img { max-width: 100%; }
 
 /* ---------- tipografia: 4 livelli ---------- */
 /* 1. titolo di pagina e di grafico: l'unico segno a mano */
-.title { font: 400 44px/1 var(--hand); color: var(--red); margin: 0; filter: url(#crayon); }
-.title.xl { font-size: 72px; line-height: 0.92; }
-.chart-title { font: 400 26px/1.1 var(--hand); color: var(--ink); margin: 0; }
+.title { font: 400 38px/1.05 var(--hand); color: var(--red); margin: 0; filter: url(#crayon); }
+.title.xl { font-size: 68px; line-height: 0.95; }
+.chart-title { font: 400 24px/1.15 var(--hand); color: var(--ink); margin: 0; }
 /* 2. titolo di sezione */
-.h2 { font: 800 20px/1.2 var(--sans); margin: 0; letter-spacing: -0.01em; }
+.h2 { font: 800 20px/1.25 var(--sans); margin: 0; letter-spacing: -0.01em; }
 /* 3. etichetta */
-.label { font: 700 14px/1.3 var(--sans); margin: 0; }
+.label { font: 700 15px/1.3 var(--sans); margin: 0; }
 /* 4. testo */
-.lead { font: 500 18px/1.4 var(--sans); margin: 0; }
-.p { font: 400 16px/1.45 var(--sans); margin: 0; }
-.small { font: 500 14px/1.35 var(--sans); color: var(--ink-2); margin: 0; }
+.lead { font: 500 18px/1.45 var(--sans); margin: 0; }
+.p { font: 400 16px/1.5 var(--sans); margin: 0; }
+.small { font: 500 14px/1.45 var(--sans); color: var(--ink-2); margin: 0; }
 
-/* ---------- barra in alto (navigation bar) ---------- */
-.appbar { position: sticky; top: 0; z-index: 15; background: var(--white); display: flex; align-items: center; gap: 8px; min-height: 64px; padding: calc(env(safe-area-inset-top) + 8px) 0 8px; margin: 0 calc(-1 * var(--m)); padding-left: var(--m); padding-right: var(--m); }
-.appbar .logo-sm { height: 30px; width: auto; display: block; }
-.appbar .grow { display: flex; align-items: center; min-height: 48px; }
+/* ---------- intestazione: logo fermo in alto a sinistra, titolo allineato al profilo ---------- */
+.appbar { position: sticky; top: 0; z-index: 15; background: var(--white); display: flex; align-items: center; height: calc(env(safe-area-inset-top) + 52px); padding-top: env(safe-area-inset-top); margin: 0 calc(-1 * var(--m)); padding-left: calc(var(--m) - 8px); padding-right: var(--m); }
+.logo-btn { height: 48px; padding: 0 8px; border: 0; background: none; border-radius: 12px; display: flex; align-items: center; }
+.logo-btn .logo-sm { height: 22px; width: auto; display: block; }
+.page-head { display: flex; align-items: center; gap: 8px; min-height: 56px; margin: 4px 0 24px; }
+.page-head .title { flex: 1; min-width: 0; }
+.page-head .back { margin-left: -12px; }
 .avatar-btn { width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font: 800 18px var(--sans); flex: none; }
-.page-head { margin: 8px 0 24px; }
-.subbar .h2 { flex: 1; font-size: 18px; }
+.avatar-btn[aria-current="page"] { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--ink); }
 
 /* ---------- pulsanti (CTA) ---------- */
 .btn { min-height: 56px; width: 100%; padding: 0 20px; border-radius: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; font: 700 17px/1.1 var(--sans); border: 2px solid var(--ink); background: var(--white); color: var(--ink); text-align: center; }
@@ -122,6 +124,21 @@ hr.sep { border: 0; border-top: 1px solid var(--line-soft); margin: 24px 0; }
 .axis-hint { display: flex; justify-content: space-between; font: 600 13px var(--sans); color: var(--ink-2); margin-top: 6px; }
 .status-line { display: flex; align-items: center; gap: 8px; font: 600 14px var(--sans); }
 .status-line svg { width: 20px; height: 20px; }
+
+/* foto del disegno e spartito */
+.photo-frame { aspect-ratio: 297 / 210; border: 2px solid var(--ink); border-radius: var(--r); overflow: hidden; background: var(--white); }
+.photo-frame img, .photo-frame svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.score { border-radius: 4px; }
+.score svg { width: 100%; height: auto; display: block; }
+
+/* righe orizzontali scorrevoli: niente barra scura, solo frecce */
+.hscroll { position: relative; margin: 0 calc(-1 * var(--m)); }
+.hs-track { display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--m); scrollbar-width: none; scroll-behavior: smooth; }
+.hs-track::-webkit-scrollbar { display: none; }
+.hs-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 40px; height: 48px; border: 0; display: none; place-items: center; background: var(--white); }
+.hs-arrow.left { left: 0; }
+.hs-arrow.right { right: 0; }
+.hscroll.can-left .hs-arrow.left, .hscroll.can-right .hs-arrow.right { display: grid; }
 
 /* letture: colore + testo, mai solo colore */
 .read-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

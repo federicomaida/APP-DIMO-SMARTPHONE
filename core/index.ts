@@ -6,6 +6,10 @@ import { findShapes, FoundShape } from './shapes';
 import { renderLoop, barDur, SR, encodeWav } from './render';
 import { SCALES, defaultParams } from './params';
 import type { RGBAImage, Quad } from './image';
+import { rollQuad } from './image';
+
+/** La fotocamera di DIMO guarda il foglio dal lato opposto: giro tutto di 180° (lettura e immagine restano coerenti). */
+export const ROTATE_180 = true;
 
 export const STEPS = 8;
 const READ = { x: 6, y: 6, w: 285, h: 198 };
@@ -13,9 +17,10 @@ const READ = { x: 6, y: 6, w: 285, h: 198 };
 /** Legge una foto: foglio (melodia), forme piene e matrice fisica (percussioni a 8 passi). */
 export function analyze(img: RGBAImage) {
   const det = detectSheets(img);
+  if (ROTATE_180) { if (det.sheet) det.sheet = rollQuad(det.sheet, 2); if (det.matrix) det.matrix = rollQuad(det.matrix, 2); }
   const sheet: Quad = det.sheet ?? [
     { x: 0, y: 0 }, { x: img.width, y: 0 }, { x: img.width, y: img.height }, { x: 0, y: img.height },
-  ];
+  ].map((_, i, a) => a[ROTATE_180 ? (i + 2) % 4 : i]) as Quad;
   let cols: SheetColumns = readSheet(img, sheet);
   const shapes: FoundShape[] = findShapes(img, sheet, STEPS);
   // le forme piene suonano la batteria: le tolgo dalla melodia

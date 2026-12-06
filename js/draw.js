@@ -160,13 +160,21 @@ export function drawingSVG(m, cls = 'drawing') {
 export const thumbHTML = (m) => (m.thumb ? `<img src="${m.thumb}" alt="">` : drawingSVG(m));
 
 // ---------------------------------------------------------------- grafici (linee dritte, valori sempre scritti)
+let clipN = 0;
+/** barra a pastello: riempimento a cera (come un bambino che colora) dentro un bordo nero dritto */
+function crayonRect(x, y, w, h, color) {
+  const id = 'cl' + (++clipN);
+  return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath>
+    <rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" fill="${color}" filter="url(#pastel)" clip-path="url(#${id})"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#141414" stroke-width="2"/>`;
+}
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function barChart(labels, values, { color = '#ffd23a', h = 190, label = '' } = {}) {
   const W = 326, top = 26, bottom = 30, max = Math.max(1, ...values);
   const bw = W / labels.length;
   const bars = values.map((v, i) => {
     const bh = ((h - top - bottom) * v) / max, x = i * bw + bw * 0.2, w = bw * 0.6, y = h - bottom - bh;
-    return `${v ? `<rect x="${x}" y="${y}" width="${w}" height="${bh}" fill="${color}" stroke="#141414" stroke-width="2"/>` : ''}
+    return `${v ? crayonRect(x, y, w, bh, color) : ''}
       <text class="val" x="${x + w / 2}" y="${y - 8}" text-anchor="middle">${v}</text>
       <text x="${x + w / 2}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`;
   }).join('');
@@ -176,8 +184,8 @@ export function lineChart(labels, values, { h = 190, max = 9, label = '' } = {})
   const W = 326, top = 28, bottom = 30, left = 16;
   const step = labels.length > 1 ? (W - left * 2) / (labels.length - 1) : 0;
   const pts = values.map((v, i) => [left + i * step, h - bottom - ((h - top - bottom) * v) / max]);
-  const line = pts.length > 1 ? `<polyline points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#2f6bd6" stroke-width="3" stroke-linejoin="round"/>` : '';
-  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#ffd23a" stroke="#141414" stroke-width="2"/><text class="val" x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
+  const line = pts.length > 1 ? `<polyline points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#2f6bd6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" filter="url(#pastel)"/>` : '';
+  const dots = pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="#ffd23a" stroke="#141414" stroke-width="2"/><text class="val" x="${p[0]}" y="${p[1] - 12}" text-anchor="middle">${values[i]}</text><text x="${p[0]}" y="${h - 8}" text-anchor="middle">${esc(labels[i])}</text>`).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${labels.map((l, i) => `${l} ${values[i]}`).join(', ')}"><path d="M0 ${h - bottom} H${W}" stroke="#141414" stroke-width="2"/>${line}${dots}</svg>`;
 }
 export function hBarChart(rows, { label = '' } = {}) {
@@ -185,7 +193,7 @@ export function hBarChart(rows, { label = '' } = {}) {
   const body = rows.map((row, i) => {
     const y = i * rowH, bw = ((W - labelW - 36) * row.value) / max;
     return `<text x="0" y="${y + 26}" style="font-size:14px;fill:#141414;font-weight:700">${esc(row.label)}</text>
-      ${row.value ? `<rect x="${labelW}" y="${y + 8}" width="${bw}" height="26" fill="${row.color}" stroke="#141414" stroke-width="2"/>` : ''}
+      ${row.value ? crayonRect(labelW, y + 8, bw, 26, row.color) : ''}
       <text class="val" x="${labelW + bw + 8}" y="${y + 27}">${row.value}</text>`;
   }).join('');
   return `<svg class="chart" viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(label)}: ${rows.map((r) => `${r.label} ${r.value}`).join(', ')}">${body}</svg>`;

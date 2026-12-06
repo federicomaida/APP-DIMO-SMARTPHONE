@@ -42,18 +42,34 @@ function render() {
 }
 function afterRender() {
   updatePlayUI();
+  setupScrollers();
   if (S.focus) { document.querySelector(S.focus)?.focus(); S.focus = null; }
+}
+/** righe che scorrono in orizzontale: frecce a destra e sinistra solo se c'è altro da vedere, rotella del mouse in orizzontale */
+let repScroll = 0;
+function setupScrollers() {
+  document.querySelectorAll('.hscroll').forEach((wrap) => {
+    const tr = wrap.querySelector('.hs-track');
+    const upd = () => {
+      wrap.classList.toggle('can-left', tr.scrollLeft > 4);
+      wrap.classList.toggle('can-right', tr.scrollLeft + tr.clientWidth < tr.scrollWidth - 4);
+      repScroll = tr.scrollLeft;
+    };
+    tr.scrollLeft = repScroll;
+    tr.addEventListener('scroll', upd, { passive: true });
+    tr.addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { tr.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    upd();
+  });
 }
 function go(fn) { fn(); render(); window.scrollTo(0, 0); }
 
-/** barra in alto delle pagine principali: logo (solo Home) a sinistra, profilo a destra (come le app Google) */
-function appbar(withLogo = false) {
-  return `<header class="appbar"><div class="grow">${withLogo ? '<img class="logo-sm" src="assets/dimo-logo.png" alt="DIMO">' : ''}</div>
-    <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}">${esc(initial(db.account.name))}</button></header>`;
-}
-/** barra delle sottopagine: Indietro a sinistra */
-function subbar(action = 'sub-back') {
-  return `<header class="appbar subbar"><button class="icon-btn" data-a="${action}" aria-label="${t('back')}">${icon('left')}</button><div class="grow"></div></header>`;
+/** Intestazione di ogni pagina: logo DIMO piccolo e fermo in alto a sinistra (porta alla Home di scansione),
+ *  sotto il titolo della pagina allineato all'icona del profilo. */
+function header(title, back = null) {
+  return `<header class="appbar"><button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button></header>
+    <div class="page-head">${back ? `<button class="icon-btn back" data-a="${back}" aria-label="${t('back')}">${icon('left')}</button>` : ''}
+      <h1 class="title">${title}</h1>
+      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}>${esc(initial(db.account.name))}</button></div>`;
 }
 function tabbar() {
   const tabs = [['library', 'library', 'tabLibrary'], ['home', 'home', 'tabHome'], ['report', 'report', 'tabReport']];
@@ -112,8 +128,7 @@ function home() {
     ? `<div class="frame" aria-busy="true">${H.preview ? `<img class="drawing" src="${H.preview}" alt="">` : ''}<div class="scanline"></div>
         <div class="progress-msg" role="status"><span class="spinner" aria-hidden="true"></span>${t('scanning')}</div></div>`
     : `<div class="frame"><div class="waiting">${icon('scan')}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
-  return `${appbar(true)}
-    <div class="page-head"><h1 class="title">${t('homeTitle')}</h1></div>
+  return `${header(t('homeTitle'))}
     <div class="stack">
       ${box}
       <div class="actions">
@@ -134,17 +149,20 @@ function homeResult() {
       <span class="txt"><b>${t('inst')[i]}</b><small>${R.colors[i] ? t('found') : t('notFound')}</small></span></div>`).join('');
   const shapeItems = [0, 1, 2, 3].map((k) => `<div class="read-item ${R.shapeKinds[k] ? '' : 'off'}">${shape(k, { cls: 'sw', fill: R.shapeKinds[k] ? 'var(--ink)' : 'none', stroke: R.shapeKinds[k] ? 'var(--ink)' : '#8a8780', sw: 2 })}
       <span class="txt"><b>${t('drums')[k]}</b><small>${t('shapesN')[k]} · ${R.shapeKinds[k] ? t('found') : t('notFound')}</small></span></div>`).join('');
-  return `${appbar(true)}
-    <div class="page-head stack-8"><h1 class="title">${t('yourMelody')}</h1>
-      <p class="status-line">${icon('check')}${t('scanned')}</p>
+  return `${header(t('yourMelody'))}
+    <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
-    <div class="stack-32">
-      <section class="stack" aria-label="${t('yourMelody')}">
-        <div>
-          <div class="melody-frame" role="img" aria-label="${t('melodyAlt', notes)}">${R.thumb ? `<img src="${R.thumb}" alt="">` : thumbHTML({ id: 'x', cols: R.cols, grid: H.grid })}${notesOverlay(R.cols)}</div>
-          <div class="axis-hint" aria-hidden="true"><span>${t('timeLbl')}</span><span>${t('highLbl')}</span></div>
-        </div>
+    <div class="stack-32" style="margin-top:16px">
+      <section class="stack" aria-labelledby="h-photo">
+        <h2 class="h2" id="h-photo">${t('photoTitle')}</h2>
+        <div class="photo-frame">${R.thumb ? `<img src="${R.thumb}" alt="${t('melodyAlt', notes)}">` : thumbHTML({ id: 'x', cols: R.cols, grid: H.grid })}</div>
+      </section>
+      <section class="stack" aria-labelledby="h-score">
+        <h2 class="h2" id="h-score">${t('scoreTitle')}</h2>
+        ${scoreHTML(R.cols)}
+        <div class="axis-hint" aria-hidden="true"><span>${t('timeLbl')}</span><span>${t('highLbl')}</span></div>
         <button class="btn primary" data-a="preview" aria-pressed="${playing}">${icon(playing ? 'stop' : 'play')}<span>${playing ? t('stopPlay') : t('play')}</span></button>
+        <p class="hint">${icon('info')}${t('scoreHint')}</p>
       </section>
 
       <section class="stack" aria-labelledby="h-sound">
@@ -166,11 +184,6 @@ function homeResult() {
         <p class="label">${t('shapesLbl')}</p><div class="read-grid">${shapeItems}</div>
       </section>
 
-      <section aria-labelledby="h-drum">
-        <h2 class="h2" id="h-drum" style="margin-bottom:8px">${t('drumTitle')}</h2>
-        ${matrixHTML(H.grid)}
-        <p class="hint">${icon('info')}${t('shapeHint')}</p>
-      </section>
 
       <section class="actions">
         <button class="btn primary" data-a="save-open" ${H.savedId ? 'disabled' : ''}>${icon(H.savedId ? 'check' : 'save')}${H.savedId ? t('savedOk') : t('saveIt')}</button>
@@ -181,20 +194,32 @@ function homeResult() {
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     </div>`;
 }
-function notesOverlay(cols) {
-  const dots = [];
-  cols.forEach((c, i) => c.forEach((n) => {
-    const x = ((6 + ((i + 0.5) / 64) * 285) / 297) * 100, y = ((6 + (1 - n[1] / 100) * 198) / 210) * 100;
-    dots.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.1" fill="${INST[n[0]].hex}" stroke="#fff" stroke-width="0.35"/>`);
-  }));
-  return `<svg class="notes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${dots.join('')}<rect id="melody-bar" x="-2" y="0" width="0.8" height="100" fill="#141414"/></svg>`;
-}
-function matrixHTML(grid) {
-  const steps = Array.from({ length: STEPS }, (_, s) => `<span class="${s % 4 === 0 ? 'beat' : ''}">${s + 1}</span>`).join('');
-  const lanes = grid.map((row, r) => `<div class="lane" role="group" aria-label="${t('drums')[r]}"><div class="lane-name" aria-hidden="true">${shape(r, { fill: 'var(--ink)', sw: 2 })}${t('drums')[r]}</div>
-    <div class="cells">${row.map((on, s) => `<button class="cell ${on ? 'on' : ''} ${s % 4 === 0 ? 'beat' : ''}" data-a="cell" data-r="${r}" data-s="${s}" role="switch" aria-checked="${on}" aria-label="${t('drums')[r]}, ${t('stepLbl')} ${s + 1}">
-      <span class="box">${on ? shape(r, { fill: 'var(--ink)', sw: 2 }) : ''}</span></button>`).join('')}</div></div>`).join('');
-  return `<div class="matrix"><div class="steps" aria-hidden="true">${steps}</div><div class="grid-wrap">${lanes}<div class="playbar" id="playbar" style="left:-10px"></div></div></div>`;
+/** Spartito: il foglio A4 diviso in 4 quarti (come il foglio condiviso). Pallino = nota breve, pillola = nota lunga.
+ *  Colori degli strumenti. La batteria si sente ma non si disegna. */
+function scoreHTML(cols) {
+  const X0 = 4, W = 289, cw = W / 64, Y0 = 10, H = 170, ROWS = 25;
+  const parts = [];
+  let count = 0;
+  for (const inst of INST_ORDER) {
+    const at = cols.map((c) => new Set(c.filter((n) => n[0] === inst).map((n) => Math.round(n[1] / 4))));
+    for (let c = 0; c < 64; c++) {
+      for (const q of at[c]) {
+        if (c > 0 && at[c - 1].has(q)) continue; // continua da prima
+        let len = 1;
+        while (c + len < 64 && at[c + len].has(q)) len++;
+        const y = Y0 + (1 - q / ROWS) * H, x = X0 + c * cw, col = INST[inst].hex;
+        count++;
+        parts.push(len <= 2
+          ? `<circle cx="${(x + (len * cw) / 2).toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${col}" stroke="#141414" stroke-width="0.6"/>`
+          : `<rect x="${x.toFixed(1)}" y="${(y - 3.4).toFixed(1)}" width="${(len * cw).toFixed(1)}" height="6.8" rx="3.4" fill="${col}" stroke="#141414" stroke-width="0.6"/>`);
+      }
+    }
+  }
+  const strips = [1, 2, 3].map((i) => `<line x1="${(297 / 4) * i}" y1="0" x2="${(297 / 4) * i}" y2="210" stroke="#141414" stroke-width="0.8"/>`).join('');
+  const labels = [0, 1, 2, 3].map((i) => `<text x="${(297 / 4) * i + 5}" y="203" font-size="9" font-family="Inter, sans-serif" font-weight="600" fill="#55534e">${i + 1}/4</text>`).join('');
+  return `<div class="score"><svg viewBox="0 0 297 210" role="img" aria-label="${t('scoreAlt', count)}">
+    <rect x="0.5" y="0.5" width="296" height="209" fill="#fff" stroke="#141414" stroke-width="1"/>${strips}${labels}${parts.join('')}
+    <rect id="score-bar" x="-4" y="0" width="1.6" height="210" fill="#141414"/></svg></div>`;
 }
 /** barra che scorre e celle illuminate, senza ridisegnare la schermata */
 function updatePlayUI() {
@@ -208,6 +233,8 @@ function updatePlayUI() {
     wrap.querySelectorAll('.cell').forEach((c) => c.classList.toggle('hit', +c.dataset.s === step && c.classList.contains('on')));
   }
   if (mbar) mbar.setAttribute('x', pos < 0 ? -2 : ((6 + pos * 285) / 297) * 100);
+  const sbar = document.getElementById('score-bar');
+  if (sbar) sbar.setAttribute('x', pos < 0 ? -4 : 4 + pos * 289 - 0.8);
 }
 
 // ---------- lettura della foto
@@ -291,8 +318,7 @@ function library() {
       <span class="mood">${icon('smile')}${moodName(m.mood)}</span></span>${icon('chevron', 'chev')}
     </button>`).join('');
   const empty = `<div class="empty">${emptyArt(L.when === 'day' ? 11 : 21)}<p class="h2">${L.when === 'day' ? t('emptyDay') : db.melodies.length ? t('emptyList') : t('emptyStart')}</p><p class="small">${t('emptyHint')}</p></div>`;
-  return `${appbar()}
-    <div class="page-head"><h1 class="title">${t('libTitle')}</h1></div>
+  return `${header(t('libTitle'))}
     <div class="stack">
       <div class="filterbar" role="group" aria-label="Filters">
         <button class="chip" data-a="lib-all" aria-pressed="${noFilter}">${t('all')}</button>
@@ -308,7 +334,7 @@ function library() {
 
 // ================================================================ REPORT
 function report() {
-  const head = `${appbar()}<div class="page-head"><h1 class="title">${t('repTitle')}</h1></div>`;
+  const head = header(t('repTitle'));
   if (!db.children.length) return `${head}<div class="empty">${emptyArt(5)}<p class="lead">${t('noChildren')}</p></div>`;
   if (!childById(S.rep.childId)) S.rep.childId = db.children[0].id;
   const id = S.rep.childId, ms = melodiesOf(id), child = childById(id);
@@ -324,7 +350,11 @@ function report() {
   const instUse = INST_ORDER.map((i) => ({ label: t('inst')[i], color: INST[i].hex, value: ms.filter((m) => m.cols.some((c) => c.some((n) => n[0] === i))).length }));
   const labels = months.map(([, mo]) => t('months')[mo]);
   return `${head}<div class="stack-24">
-    <div class="filterbar" style="overflow-x:auto;margin:0 -16px;padding:2px 16px" role="radiogroup" aria-label="${t('childLbl')}">${db.children.map((c) => `<button class="chip" role="radio" aria-checked="${c.id === id}" aria-pressed="${c.id === id}" data-a="rep-child" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+    <div class="hscroll">
+      <button class="hs-arrow left" data-a="hs" data-k="-1" aria-label="${t('scrollL')}" tabindex="-1">${icon('left')}</button>
+      <div class="hs-track" role="radiogroup" aria-label="${t('childLbl')}">${db.children.map((c) => `<button class="chip" role="radio" aria-checked="${c.id === id}" aria-pressed="${c.id === id}" data-a="rep-child" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
+      <button class="hs-arrow right" data-a="hs" data-k="1" aria-label="${t('scrollR')}" tabindex="-1">${icon('right')}</button>
+    </div>
     <p class="small">${esc(child.name)} · ${child.age} ${t('years')} · ${ms.length} ${t('melodies')}</p>
     <section class="chart-card stack"><h2 class="chart-title">${t('perMonth')}</h2>${barChart(labels, perMonth, { label: t('perMonth') })}</section>
     <section class="chart-card stack"><h2 class="chart-title">${t('variety')}</h2>${lineChart(labels, variety, { label: t('variety') })}<p class="small">${t('varietyNote')}</p></section>
@@ -345,8 +375,7 @@ function profile() {
     return `<button class="list-row" data-a="group-edit" data-id="${g.id}"><span class="grow"><span class="t">${esc(g.name)}</span><span class="s">${esc(names)} · ${n} ${t('shared')}</span></span>${icon('chevron', 'chev')}</button>`;
   }).join('');
   const s = db.settings;
-  return `${subbar('close-profile')}
-    <div class="page-head"><h1 class="title">${t('profTitle')}</h1></div>
+  return `${header(t('profTitle'), 'close-profile')}
     <div class="stack-32">
       <section class="card stack">
         <div class="row" style="gap:12px"><span class="avatar" aria-hidden="true">${esc(initial(a.name))}</span>
@@ -377,19 +406,19 @@ const field = (id, label, value, { type = 'text', ph = '', err = '' } = {}) => `
   <input class="input" id="${id}" type="${type}" value="${esc(value)}" placeholder="${esc(ph)}" ${type === 'number' ? 'inputmode="numeric" min="5" max="14"' : ''} aria-describedby="${id}-err" ${err ? 'aria-invalid="true"' : ''}>
   <p class="err" id="${id}-err" role="alert">${err ? icon('alert') + err : ''}</p></div>`;
 function accountForm() {
-  return `${subbar()}<div class="page-head"><h1 class="title">${t('modify')}</h1></div><div class="stack-24">${field('f-name', t('nameLbl'), db.account.name)}${field('f-email', t('email'), db.account.email, { type: 'email' })}
+  return `${header(t('modify'), 'sub-back')}<div class="stack-24">${field('f-name', t('nameLbl'), db.account.name)}${field('f-email', t('email'), db.account.email, { type: 'email' })}
     <button class="btn primary" data-a="account-save">${t('save')}</button></div>`;
 }
 function childForm() {
   const id = S.sub.id, c = childById(id) || { name: '', age: 8 };
-  return `${subbar()}<div class="page-head"><h1 class="title">${id ? t('childTitle') : t('newChild')}</h1></div><div class="stack-24">${field('f-name', t('nameLbl'), S.sub.name ?? c.name, { err: S.sub.err })}${field('f-age', t('ageLbl'), c.age, { type: 'number' })}
+  return `${header(id ? t('childTitle') : t('newChild'), 'sub-back')}<div class="stack-24">${field('f-name', t('nameLbl'), S.sub.name ?? c.name, { err: S.sub.err })}${field('f-age', t('ageLbl'), c.age, { type: 'number' })}
     <button class="btn primary" data-a="child-save">${t('save')}</button>
     ${id ? `<button class="btn danger" data-a="child-del">${icon('trash')}${t('delChild')}</button>` : ''}</div>`;
 }
 function groupForm() {
   const id = S.sub.id, g = S.sub.draft;
-  return `${subbar()}<div class="page-head"><h1 class="title">${id ? t('groupTitle') : t('newGroup')}</h1></div><div class="stack-24">${field('f-name', t('groupName'), g.name, { err: S.sub.err })}
-    <div class="field"><span class="label">${t('members')} · ${g.members.length}/3</span><p class="small">${t('pickKids')}</p>
+  return `${header(id ? t('groupTitle') : t('newGroup'), 'sub-back')}<div class="stack-24">${field('f-name', t('groupName'), g.name, { err: S.sub.err })}
+    <div class="field"><span class="label">${t('members')} · ${g.members.length}/4</span><p class="small">${t('pickKids')}</p>
     <div class="pick">${db.children.map((c) => `<button class="chip" aria-pressed="${g.members.includes(c.id)}" data-a="group-pick" data-id="${c.id}">${g.members.includes(c.id) ? icon('check') : ''}${esc(c.name)}</button>`).join('')}</div></div>
     <button class="btn primary" data-a="group-save">${t('save')}</button>
     ${id ? `<button class="btn danger" data-a="group-del">${icon('trash')}${t('delGroup')}</button>` : ''}</div>`;
@@ -603,6 +632,7 @@ document.addEventListener('click', async (e) => {
       db.onboarded = true; persist(); S.replay = false; S.onb = { step: 0, checked: false, tried: false }; go(() => { S.tab = 'home'; S.profile = false; }); break;
     // navigazione
     case 'tab': audio.stop(); S.playPos = -1; go(() => { S.tab = k; S.profile = false; S.sub = null; S.openDD = null; }); break;
+    case 'go-home': audio.stop(); S.playPos = -1; go(() => { S.tab = 'home'; S.profile = false; S.sub = null; S.openDD = null; Object.assign(H, { phase: 'idle', reading: null, rec: null, recording: false, savedId: null }); }); break;
     case 'open-profile': audio.stop(); S.playPos = -1; go(() => { S.profile = true; S.sub = null; }); break;
     case 'close-profile': go(() => { S.profile = false; S.sub = null; }); break;
     case 'sub-back': go(() => { S.sub = null; }); break;
@@ -639,6 +669,7 @@ document.addEventListener('click', async (e) => {
     case 'open': detailSheet(id); break;
     case 'export-open': exportSheet(); break;
     // report
+    case 'hs': el.parentElement.querySelector('.hs-track').scrollBy({ left: +k * 180, behavior: 'smooth' }); break;
     case 'rep-child': S.rep.childId = id; S.focus = `[data-a="rep-child"][data-id="${id}"]`; render(); break;
     // profilo
     case 'account-edit': go(() => { S.sub = { type: 'account' }; }); break;
@@ -662,7 +693,7 @@ document.addEventListener('click', async (e) => {
     case 'group-pick': {
       const d = S.sub.draft; d.name = val('f-name');
       if (d.members.includes(id)) d.members = d.members.filter((x) => x !== id);
-      else if (d.members.length >= 3) { toast(t('max3')); break; } else d.members.push(id);
+      else if (d.members.length >= 4) { toast(t('max3')); break; } else d.members.push(id);
       S.focus = `[data-a="group-pick"][data-id="${id}"]`; render(); break;
     }
     case 'group-save': {
