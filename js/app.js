@@ -5,7 +5,7 @@
 import { analyze, STEPS } from './dimo-core.js';
 import { t, setLang, getLang } from './i18n.js';
 import { db, persist, uid, MOODS, putRec, getRec, delRec, childById, groupById, melodiesOf, whoLabel } from './store.js';
-import { sketchIcon, personSketch, hash, icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
+import { scanPastel, sketchIcon, personSketch, hash, icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
 import * as audio from './audio.js';
 
 const $app = document.getElementById('app');
@@ -160,7 +160,7 @@ function home() {
   const box = scanning
     ? `<div class="frame" aria-busy="true">${H.preview ? `<img class="drawing" src="${H.preview}" alt="">` : ''}<div class="scanline"></div>
         <div class="progress-msg" role="status"><span class="spinner" aria-hidden="true"></span>${t('scanning')}</div></div>`
-    : `<div class="frame"><div class="waiting">${sketchIcon('scan', { sw: 2.6 })}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
+    : `<div class="frame"><div class="waiting">${scanPastel()}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
   return `${header(t('homeTitle'))}
     <div class="stack home-stack">
       ${box}

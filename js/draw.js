@@ -345,3 +345,24 @@ export function sketchIcon(name, { seed = 3, sw = 3.4, passes = 2, cls = '' } = 
   }
   return `<svg class="si ${cls}" viewBox="0 0 48 48" aria-hidden="true"><g filter="url(#pencil)" fill="none" stroke="#111" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></g></svg>`;
 }
+
+// ---------------------------------------------------------------- icona scan "colorata" a pastello nero: tratti pieni, morbidi, senza contorno
+let _pid = 0;
+export function scanPastel(cls = '') {
+  const id = 'sp' + (++_pid);
+  // forme morbide: quadrato arrotondato, quattro angoli curvi del mirino, linea centrale
+  const shapes = `<rect x="5.5" y="5.5" width="37" height="37" rx="9" ry="9"/>
+    <path d="M13 19 Q13 13 19 13"/><path d="M29 13 Q35 13 35 19"/>
+    <path d="M13 29 Q13 35 19 35"/><path d="M29 35 Q35 35 35 29"/>
+    <path d="M17 24 H31"/>`;
+  // tratteggio fitto e leggermente irregolare, come il pastello passato più volte
+  let hatch = '';
+  const r = rng(91);
+  for (let i = -48; i < 96; i += 1.1) hatch += `M${(i + (r() - 0.5) * 0.6).toFixed(2)} 50 L${(i + 26 + (r() - 0.5) * 0.8).toFixed(2)} -2 `;
+  return `<svg class="si ${cls}" viewBox="0 0 48 48" aria-hidden="true">
+    <defs><mask id="${id}"><g fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft-edge)">${shapes}</g></mask></defs>
+    <g mask="url(#${id})" filter="url(#pastel-fill)">
+      <rect width="48" height="48" fill="#2a2a2a" opacity="0.78"/>
+      <path d="${hatch}" stroke="#0e0e0e" stroke-width="0.55" opacity="0.9"/>
+    </g></svg>`;
+}
