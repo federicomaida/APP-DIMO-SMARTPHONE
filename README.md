@@ -12,7 +12,7 @@
 | Onboarding (3 passi) | Benvenuto, consenso dei genitori e "How it works" con i 4 punti uno alla volta, tutti con volti naïf. Help and tutorial porta all'ultima pagina |
 | Home | Riquadro di attesa, *Scan the drawing* e *Use phone camera instead*, linea che scorre durante la scansione. Dopo: melodia letta, colori (5 strumenti) e forme (4 percussioni) accesi o spenti, drum matrix a 8 passi, Preview and play, Speed, Scale (Pentatonic, Major, Minor), Transpose, REC, Save it, Scan another |
 | Library | Pulsante All e due menu a tendina (dropdown) When e Mood, filtri attivi come tag rimovibili, calendario mensile con puntini, Export PDF su ogni foglio, scheda con Play, Share, Export PDF, Delete |
-| Report | Doppia tab Children / Groups, nomi scorrevoli con aggiungi e modifica, tre grafici a pastello |
+| Report | Doppia tab Children / Groups, nomi che vanno a capo, con aggiungi e modifica, tre grafici a pastello |
 | Profile (icona in alto a destra) | Account e impostazioni: lingua EN/IT, consenso dei genitori, aiuto, rivedi l'introduzione |
 
 ## Regole del disegno

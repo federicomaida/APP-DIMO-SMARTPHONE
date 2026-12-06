@@ -362,10 +362,8 @@ function report() {
       <button role="tab" aria-selected="${!isKids}" aria-pressed="${!isKids}" data-a="rep-view" data-k="groups">${t('groupsTitle')}</button></div>`;
   const chips = list.map((x) => `<button class="chip" role="radio" aria-checked="${x.id === selId}" aria-pressed="${x.id === selId}" data-a="rep-pick" data-id="${x.id}">${esc(x.name)}</button>`).join('')
     + `<button class="chip add" data-a="${isKids ? 'child-new' : 'group-new'}">${icon('plus')}${isKids ? t('addChild') : t('newGroup')}</button>`;
-  const scroller = `<div class="hscroll">
-      <button class="hs-arrow left" data-a="hs" data-k="-1" aria-label="${t('scrollL')}" tabindex="-1">${icon('left')}</button>
-      <div class="hs-track" role="radiogroup" aria-label="${isKids ? t('childLbl') : t('groupTitle')}">${chips}</div>
-      <button class="hs-arrow right" data-a="hs" data-k="1" aria-label="${t('scrollR')}" tabindex="-1">${icon('right')}</button></div>`;
+  // i nomi vanno a capo quando finisce lo spazio (niente scorrimento orizzontale)
+  const scroller = `<div class="pick" role="radiogroup" aria-label="${isKids ? t('childLbl') : t('groupTitle')}">${chips}</div>`;
   const pickHead = `<div class="section-head"><h2 class="label" id="pick-h">${isKids ? t('chooseChild') : t('chooseGroup')}</h2><span class="small">${isKids ? t('nKids', list.length) : t('nGroups', list.length)}</span></div>`;
   if (!selId) return `${head}<div class="stack-24">${tabs}<section class="pick-panel" aria-labelledby="pick-h">${pickHead}${scroller}</section><div class="empty">${emptyArt(5)}<p class="lead">${isKids ? t('noChildren') : t('noGroups')}</p></div></div>`;
 
