@@ -70,8 +70,6 @@ img { max-width: 100%; }
 .logo-btn .logo-sm { height: 22px; width: auto; display: block; }
 .appbar-side { width: 56px; }
 .avatar-btn { padding: 0 4px; }
-.avatar-btn span { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font: 800 17px/1 var(--sans); }
-.avatar-btn[aria-current="page"] span { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
 .page-head { display: flex; align-items: center; gap: 4px; min-height: 48px; margin: 8px 0 24px; }
 .page-head .title { flex: 1; min-width: 0; }
 .page-head .back { margin-left: -12px; }
@@ -453,7 +451,6 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 /* icona profilo in alto: stessa dell'avatar standard */
 .av-top { background: none; }
 .avatar-btn .av-top { --s: 40px; width: 40px; height: 40px; border: 0; background: none; }
-.avatar-btn[aria-current="page"] .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
 
 /* foto modificabile: matita in basso a destra */
 .photo-edit { position: relative; display: inline-block; border-radius: 50%; cursor: pointer; }
@@ -503,5 +500,12 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .screen.fit { overflow-y: auto; }
 .frame .waiting svg.si { width: 96px; height: 96px; }
 /* profilo selezionato: colori invertiti (fondo nero, tratti bianchi) */
-/* profilo selezionato: cerchietto sottile nero attorno */
-.avatar-btn[aria-current="page"] .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--ink); }
+/* icona profilo: al passaggio del mouse compare un cerchietto con dissolvenza rapida */
+.avatar-btn .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,0); transition: box-shadow .15s ease-out; }
+@media (hover: hover) {
+  .avatar-btn:hover { background: none; }
+  .avatar-btn:hover .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,1); }
+}
+.avatar-btn:focus-visible .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,1); }
+/* profilo aperto: l'omino diventa nero pieno */
+.avatar-btn[aria-current="page"] .av-top .person-fill { fill: #111; }
