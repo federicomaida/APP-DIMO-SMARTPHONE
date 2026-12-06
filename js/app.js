@@ -39,8 +39,38 @@ function render() {
   else if (S.profile) body = profile();
   else body = { home, library, report }[S.tab]();
   const page = S.sub ? 'sub' : S.profile ? 'profile' : S.tab === 'home' && S.home.phase === 'result' ? 'result' : S.tab;
-  $app.innerHTML = `<main class="screen${page === 'home' ? ' fit' : ''}" id="main" data-page="${page}">${body}</main>${tabbar()}`;
+  const mainHTML = `<main class="screen${page === 'home' ? ' fit' : ''}" id="main" data-page="${page}">${body}</main>`;
+  const active = S.profile || S.sub ? null : S.tab;
+  const oldMain = $app.querySelector('#main'), nav = $app.querySelector('.tabbar');
+  // la barra in basso resta la stessa: così la pillola bianca può scorrere da una voce all'altra
+  if (oldMain && nav) { oldMain.outerHTML = mainHTML; updateTabbar(active, false); }
+  else { $app.innerHTML = mainHTML + tabbar(); updateTabbar(active, true); }
+  // passaggio fluido tra le pagine della barra: la nuova pagina entra dal lato della voce scelta
+  const order = ['home', 'library', 'report'];
+  if (active && lastTab && active !== lastTab && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const dir = Math.sign(order.indexOf(active) - order.indexOf(lastTab));
+    $app.querySelector('#main').animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 280, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
+  lastTab = active;
   afterRender();
+}
+let lastTab = null;
+const TAB_GROW = 1.7;
+/** sposta la pillola bianca sotto la voce attiva (con animazione, se non è la prima volta) */
+function updateTabbar(active, instant) {
+  const nav = $app.querySelector('.tabbar'); if (!nav) return;
+  const tabs = [...nav.querySelectorAll('.tab')], pill = nav.querySelector('.tab-pill');
+  tabs.forEach((b) => { if (b.dataset.k === active) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const i = tabs.findIndex((b) => b.dataset.k === active);
+  if (i < 0) { pill.style.opacity = '0'; return; }
+  // larghezze finali calcolate in anticipo (le voci cambiano larghezza con un'animazione)
+  const pad = 8, gap = 8, inner = nav.clientWidth - pad * 2 - gap * (tabs.length - 1), unit = inner / (tabs.length - 1 + TAB_GROW);
+  const w = (k) => (k === i ? unit * TAB_GROW : unit);
+  let left = pad; for (let k = 0; k < i; k++) left += w(k) + gap;
+  if (instant) pill.style.transition = 'none';
+  Object.assign(pill.style, { opacity: '1', width: `${w(i)}px`, transform: `translateX(${left}px)` });
+  if (instant) { pill.getBoundingClientRect(); pill.style.transition = ''; }
 }
 function afterRender() {
   updatePlayUI();
@@ -92,8 +122,8 @@ function header(title, back = null, deco = '') {
 }
 function tabbar() {
   const tabs = [['home', 'home', 'tabHome'], ['library', 'library', 'tabLibrary'], ['report', 'report', 'tabReport']];
-  return `<nav class="tabbar" aria-label="Main">${tabs.map(([k, ic, lb]) => `
-    <button class="tab" data-a="tab" data-k="${k}" aria-label="${t(lb)}" ${!S.profile && !S.sub && S.tab === k ? 'aria-current="page"' : ''}>
+  return `<nav class="tabbar" aria-label="Main"><span class="tab-pill" aria-hidden="true"></span>${tabs.map(([k, ic, lb]) => `
+    <button class="tab" data-a="tab" data-k="${k}" aria-label="${t(lb)}">
       <span class="ico">${sketchIcon(ic)}</span><span class="lbl">${t(lb)}</span></button>`).join('')}</nav>`;
 }
 
@@ -187,9 +217,9 @@ function homeResult() {
   const colorItems = INST_ORDER.map((i) => toggle('inst', i, swatch(INST[i].hex, true), t('inst')[i], R.colors[i])).join('');
   const shapeItems = [0, 1, 2, 3].map((k) => toggle('drum', k, shape(k, { cls: 'sw', fill: 'var(--ink)', stroke: 'var(--ink)', sw: 2 }), t('drums')[k], R.shapeKinds[k])).join('');
   return `${header(t('yourMelody'), 'scan-another', doodle('smiley', 40, -8))}
-    <div class="stack-8" style="margin-top:-8px"><p class="lead-soft">${t('listenLead')}</p>
-      ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
-    <div class="stack-32" style="margin-top:16px">
+    <p class="page-sub">${t('listenLead')}</p>
+    ${R.warning ? `<p class="small row warn-line">${icon('info')}${R.warning}</p>` : ''}
+    <div class="result-flow">
       <section class="stack" aria-label="${t('musicTitle')}">
         <div class="sub-group"><h3 class="label sub-h" id="h-matrix">${t('matrixTitle')}</h3>
         <div class="photo-frame matrix-photo">${R.matrixThumb ? `<img src="${R.matrixThumb}" alt="${t('matrixTitle')}">` : `<p class="small">${t('matrixMissing')}</p>`}</div>
@@ -203,8 +233,8 @@ function homeResult() {
         ${scoreHTML(R.cols)}
         <div class="axis-hint" aria-hidden="true"><span>${t('timeLbl')}</span><span>${t('highLbl')}</span></div>
         <button class="btn primary" data-a="preview" aria-pressed="${playing}">${icon(playing ? 'stop' : 'play')}<span>${playing ? t('stopPlay') : t('play')}</span></button>
-        <div class="sub-group read-gap"><p class="label">${t('colorsLbl')}</p><div class="read-row cols5">${colorItems}</div></div>
-        <div class="sub-group"><p class="label">${t('shapesLbl')}</p><div class="read-row cols4">${shapeItems}</div></div>
+        <div class="sub-group read-gap"><p class="label sub-h">${t('colorsLbl')}</p><div class="read-row cols5">${colorItems}</div></div>
+        <div class="sub-group"><p class="label sub-h">${t('shapesLbl')}</p><div class="read-row cols4">${shapeItems}</div></div>
       </section>
 
       <section class="stack" aria-labelledby="h-sound">
