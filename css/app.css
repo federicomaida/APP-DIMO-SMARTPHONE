@@ -511,3 +511,8 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .avatar-btn[aria-current="page"] .av-top .person-fill { fill: #111; }
 .avatar-btn[aria-current="page"] { cursor: default; }
 .avatar-btn[aria-current="page"]:active { transform: none; }
+
+/* risultato: testo introduttivo non in grassetto, foto senza bordo nero, spartito arrotondato */
+.lead-soft { font: 400 17px/1.4 var(--sans); color: var(--ink); margin: 0; }
+section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
+.score { border-radius: 16px; }

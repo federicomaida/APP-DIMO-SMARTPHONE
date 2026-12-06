@@ -188,11 +188,10 @@ function homeResult() {
   const colorItems = INST_ORDER.map((i) => toggle('inst', i, swatch(INST[i].hex, true), t('inst')[i], R.colors[i])).join('');
   const shapeItems = [0, 1, 2, 3].map((k) => toggle('drum', k, shape(k, { cls: 'sw', fill: 'var(--ink)', stroke: 'var(--ink)', sw: 2 }), t('drums')[k], R.shapeKinds[k])).join('');
   return `${header(t('yourMelody'), 'scan-another', doodle('smiley', 40, -8))}
-    <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
+    <div class="stack-8" style="margin-top:-8px"><p class="lead-soft">${t('listenLead')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
     <div class="stack-32" style="margin-top:16px">
-      <section class="stack" aria-labelledby="h-music">
-        <h2 class="h2" id="h-music">${t('musicTitle')}</h2>
+      <section class="stack" aria-label="${t('musicTitle')}">
         <div class="sub-group"><h3 class="label sub-h" id="h-matrix">${t('matrixTitle')}</h3>
         <div class="photo-frame matrix-photo">${R.matrixThumb ? `<img src="${R.matrixThumb}" alt="${t('matrixTitle')}">` : `<p class="small">${t('matrixMissing')}</p>`}</div>
         </div>
@@ -251,15 +250,15 @@ function scoreHTML(cols) {
         const y = Y0 + (1 - q / ROWS) * H, x = X0 + c * cw, col = INST[inst].hex;
         count++;
         parts.push(len <= 2
-          ? `<circle cx="${(x + (len * cw) / 2).toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${col}" stroke="#141414" stroke-width="0.6"/>`
-          : `<rect x="${x.toFixed(1)}" y="${(y - 3.4).toFixed(1)}" width="${(len * cw).toFixed(1)}" height="6.8" rx="3.4" fill="${col}" stroke="#141414" stroke-width="0.6"/>`);
+          ? `<circle cx="${(x + (len * cw) / 2).toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${col}"/>`
+          : `<rect x="${(x - 1).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="${(len * cw + 2).toFixed(1)}" height="8" rx="4" fill="${col}"/>`);
       }
     }
   }
-  const strips = [1, 2, 3].map((i) => `<line x1="${(297 / 4) * i}" y1="0" x2="${(297 / 4) * i}" y2="210" stroke="#141414" stroke-width="0.8"/>`).join('');
-  const labels = [0, 1, 2, 3].map((i) => `<text x="${(297 / 4) * i + 5}" y="203" font-size="9" font-family="Inter, sans-serif" font-weight="600" fill="#55534e">${i + 1}/4</text>`).join('');
+  const strips = [1, 2, 3].map((i) => `<line x1="${(297 / 4) * i}" y1="8" x2="${(297 / 4) * i}" y2="202" stroke="#8a8780" stroke-width="1.4" stroke-linecap="round"/>`).join('');
+  const labels = [0, 1, 2, 3].map((i) => `<text x="${(297 / 4) * i + (i ? 6 : 12)}" y="198" font-size="9" font-family="Inter, sans-serif" font-weight="600" fill="#55534e">${i + 1}/4</text>`).join('');
   return `<div class="score"><svg viewBox="0 0 297 210" role="img" aria-label="${t('scoreAlt', count)}">
-    <rect x="0.5" y="0.5" width="296" height="209" fill="#fff" stroke="#141414" stroke-width="1"/>${strips}${labels}${parts.join('')}
+    <rect x="1.5" y="1.5" width="294" height="207" rx="16" fill="#fff" stroke="#141414" stroke-width="2" filter="url(#marker)"/><g filter="url(#chalk)">${strips}</g>${labels}<g filter="url(#crayon)">${parts.join('')}</g>
     <rect id="score-bar" x="-4" y="0" width="1.6" height="210" fill="#141414"/></svg></div>`;
 }
 /** barra che scorre e celle illuminate, senza ridisegnare la schermata */
