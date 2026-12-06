@@ -38,7 +38,8 @@ function render() {
   if (S.sub) body = { account: accountForm, child: childForm, group: groupForm }[S.sub.type]();
   else if (S.profile) body = profile();
   else body = { home, library, report }[S.tab]();
-  $app.innerHTML = `<main class="screen" id="main">${body}</main>${tabbar()}`;
+  const page = S.sub ? 'sub' : S.profile ? 'profile' : S.tab === 'home' && S.home.phase === 'result' ? 'result' : S.tab;
+  $app.innerHTML = `<main class="screen" id="main">${edgeDoodles(page)}${body}</main>${tabbar()}`;
   afterRender();
 }
 function afterRender() {
@@ -63,6 +64,22 @@ function setupScrollers() {
   });
 }
 function go(fn) { fn(); render(); window.scrollTo(0, 0); }
+
+/** Schizzi grandi ai bordi che escono in parte dallo schermo (come i volti della locandina NoART).
+ *  Si affacciano dal bordo per circa un terzo: toccano appena i bordi dei contenuti e lasciano libero il centro. [schizzo, lato, distanza dall'alto, dimensione, rotazione] */
+const EDGE = {
+  home: [['notes', 'r', 150, 130, 14], ['sun', 'l', 600, 130, -10], ['buddy', 'r', 630, 130, 8]],
+  result: [['squiggle', 'r', 300, 130, -14], ['star', 'l', 820, 126, 16], ['flower', 'r', 1350, 130, 10], ['smiley', 'l', 1900, 122, -8]],
+  library: [['star', 'l', 330, 120, 12], ['notes', 'l', 980, 116, -12], ['sun', 'l', 1600, 124, 6], ['heart', 'l', 2200, 110, -10]],
+  report: [['flower', 'l', 280, 126, -8], ['star', 'r', 900, 122, 18], ['squiggle', 'l', 1500, 130, 12], ['smiley', 'r', 2100, 122, -6]],
+  profile: [['notes', 'r', 150, 116, 10], ['buddy', 'l', 700, 122, -6], ['star', 'r', 1000, 116, -14]],
+  sub: [['squiggle', 'r', 520, 130, 8], ['heart', 'l', 760, 112, -12]],
+};
+function edgeDoodles(page) {
+  const list = EDGE[page] || [];
+  return `<div class="edge-doodles" aria-hidden="true">${list.map(([n, side, top, size, rot]) =>
+    `<div style="position:absolute;top:${top}px;${side === 'l' ? 'left' : 'right'}:${-Math.round(size * 0.5)}px">${doodle(n, size, rot)}</div>`).join('')}</div>`;
+}
 
 /** Intestazione di ogni pagina: logo DIMO piccolo e fermo in alto a sinistra (porta alla Home di scansione),
  *  sotto il titolo della pagina allineato all'icona del profilo. */

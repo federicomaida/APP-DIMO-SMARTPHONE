@@ -420,3 +420,7 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 /* schizzi decorativi: pochi, piccoli, mai sopra i contenuti */
 .doodle { flex: none; pointer-events: none; display: block; }
 .page-head .doodle { margin-right: 4px; }
+
+/* schizzi ai bordi: si affacciano dallo schermo per circa un terzo, sopra ai contenuti ma senza bloccare i tocchi */
+.screen { position: relative; }
+.edge-doodles { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
