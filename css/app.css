@@ -546,7 +546,7 @@ section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
 
 
 /* ================= Tema grigio: niente bordi neri, solo grigi tra riquadri e sfondo ================= */
-:root { --g1: #ebe9e3; --g2: #dfddd6; --g3: #d3d1ca; }
+:root { --g1: #f1f0eb; --g2: #e5e3dd; --g3: #d9d7d0; }
 /* riquadri e controlli sullo sfondo bianco: grigio, senza bordo */
 .btn:not(.primary), .icon-btn.bordered, .card, .chart-card, .group, .search, .seg, .read-item, .chip, .dd-btn,
 .item, .option, .input, .check, .frame, .melody-frame, .photo-frame, .detail-thumb, .how-btn, .tag { border: 0 !important; }
