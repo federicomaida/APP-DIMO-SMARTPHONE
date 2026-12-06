@@ -67,8 +67,8 @@ function go(fn) { fn(); render(); window.scrollTo(0, 0); }
 /** Intestazione di ogni pagina: logo DIMO piccolo e fermo in alto a sinistra (porta alla Home di scansione),
  *  sotto il titolo della pagina allineato all'icona del profilo. */
 function header(title, back = null) {
-  return `<header class="appbar"><button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button>
-      <span class="grow"></span>
+  return `<header class="appbar"><span class="appbar-side" aria-hidden="true"></span>
+      <button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button>
       <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span>${esc(initial(db.account.name))}</span></button></header>
     <div class="page-head">${back ? `<button class="icon-btn back" data-a="${back}" aria-label="${t('back')}">${icon('left')}</button>` : ''}
       <h1 class="title">${title}</h1></div>`;
@@ -105,7 +105,7 @@ function onboarding() {
   }
   if (step === 1) {
     const ok = S.onb.checked;
-    return `<section class="onb">${frame(17)}<div class="onb-top">${back}</div>
+    return `<section class="onb">${frame(17)}<div class="onb-top"><span class="onb-back">${back}</span><img class="onb-logo" src="assets/dimo-logo.png" alt="DIMO"><span class="onb-back"></span></div>
       <div class="center stack-24">
         <h1 class="title">${t('consentTitle')}</h1>
         <p class="lead">${t('consentText')}</p>
@@ -125,7 +125,7 @@ function onboarding() {
       <button class="how-btn" data-a="how-go" data-k="${i}" ${i > h ? 'disabled' : ''} aria-label="${i + 1}. ${b}">
         <span class="n" aria-hidden="true">${i < h ? icon('check') : i + 1}</span>
         <span class="grow"><b>${b}</b>${i === h ? `<span class="d">${d}</span>` : ''}</span></button></li>`).join('');
-  return `<section class="onb">${frame(29)}<div class="onb-top">${back}</div>
+  return `<section class="onb">${frame(29)}<div class="onb-top"><span class="onb-back">${back}</span><img class="onb-logo" src="assets/dimo-logo.png" alt="DIMO"><span class="onb-back"></span></div>
     <div class="center stack-24">
       <h1 class="title">${t('howTitle')}</h1>
       <ol class="how-steps" aria-label="${t('stepOf', h + 1, 4)}">${items}</ol>

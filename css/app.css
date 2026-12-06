@@ -65,10 +65,12 @@ img { max-width: 100%; }
 .small { font: 500 14px/1.45 var(--sans); color: var(--ink-2); margin: 0; }
 
 /* ---------- intestazione: logo e profilo sulla stessa riga e alla stessa altezza; titolo sotto ---------- */
-.appbar { position: sticky; top: 0; z-index: 15; background: var(--white); display: flex; align-items: center; height: calc(env(safe-area-inset-top) + 56px); padding-top: env(safe-area-inset-top); margin: 0 calc(-1 * var(--m)); padding-left: calc(var(--m) - 8px); padding-right: calc(var(--m) - 8px); }
+.appbar { position: sticky; top: 0; z-index: 15; background: var(--white); display: grid; grid-template-columns: 56px 1fr 56px; justify-items: center; align-items: center; height: calc(env(safe-area-inset-top) + 56px); padding-top: env(safe-area-inset-top); margin: 0 calc(-1 * var(--m)); padding-left: calc(var(--m) - 8px); padding-right: calc(var(--m) - 8px); }
 .logo-btn, .avatar-btn { height: 48px; padding: 0 8px; border: 0; background: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex: none; }
-.logo-btn .logo-sm { height: 28px; width: auto; display: block; }
-.avatar-btn span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font: 800 13px/1 var(--sans); }
+.logo-btn .logo-sm { height: 22px; width: auto; display: block; }
+.appbar-side { width: 56px; }
+.avatar-btn { padding: 0 4px; }
+.avatar-btn span { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--ink); background: var(--yellow); display: grid; place-items: center; font: 800 17px/1 var(--sans); }
 .avatar-btn[aria-current="page"] span { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
 .page-head { display: flex; align-items: center; gap: 4px; min-height: 48px; margin: 8px 0 24px; }
 .page-head .title { flex: 1; min-width: 0; }
@@ -410,3 +412,7 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .tab:active { transform: scale(0.94); }
 .tab:not([aria-current="page"]):active { background-color: rgba(255,255,255,0.7); }
 .tab[aria-current="page"]:active { background-color: #e2e0da; }
+
+.onb-top { justify-content: space-between; }
+.onb-back { width: 48px; display: flex; }
+.onb-logo { height: 22px; width: auto; }
