@@ -503,9 +503,5 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .screen.fit { overflow-y: auto; }
 .frame .waiting svg.si { width: 96px; height: 96px; }
 /* profilo selezionato: colori invertiti (fondo nero, tratti bianchi) */
-/* icona profilo: sempre fondo nero e omino bianco */
-.av-top svg > circle { fill: #111; }
-.av-top svg g { stroke: #fff; }
-.av-top .person-fill { fill: #fff; }
 /* profilo selezionato: cerchietto sottile nero attorno */
 .avatar-btn[aria-current="page"] .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px var(--ink); }
