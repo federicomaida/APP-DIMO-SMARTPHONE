@@ -178,17 +178,22 @@ function homeResult() {
   const playing = audio.isPlaying('home');
   const notes = R.cols.reduce((n, c) => n + c.length, 0);
   const pct = ((p.bpm - 60) / 100) * 100;
-  const colorItems = INST_ORDER.map((i) => `<div class="read-item ${R.colors[i] ? '' : 'off'}">${swatch(INST[i].hex, R.colors[i])}
-      <span class="txt"><b>${t('inst')[i]}</b><small>${R.colors[i] ? t('found') : t('notFound')}</small></span></div>`).join('');
-  const shapeItems = [0, 1, 2, 3].map((k) => `<div class="read-item ${R.shapeKinds[k] ? '' : 'off'}">${shape(k, { cls: 'sw', fill: R.shapeKinds[k] ? 'var(--ink)' : 'none', stroke: R.shapeKinds[k] ? 'var(--ink)' : '#8a8780', sw: 2 })}
-      <span class="txt"><b>${t('drums')[k]}</b><small>${t('shapesN')[k]} · ${R.shapeKinds[k] ? t('found') : t('notFound')}</small></span></div>`).join('');
+  const off = H.off || { inst: [], drum: [] };
+  const toggle = (kind, k, sym, name, foundIt) => {
+    const on = !off[kind].includes(k);
+    return `<button class="read-item toggle ${on ? '' : 'off'}" data-a="mute" data-kind="${kind}" data-k="${k}" aria-pressed="${on}">${sym}
+      <span class="txt"><b>${name}</b><small>${on ? t('onLbl') : t('offLbl')}${foundIt ? '' : `<span class="vh"> · ${t('notInDrawing')}</span>`}</small></span>
+      <span class="switch" aria-hidden="true"><span></span></span></button>`;
+  };
+  const colorItems = INST_ORDER.map((i) => toggle('inst', i, swatch(INST[i].hex, true), t('inst')[i], R.colors[i])).join('');
+  const shapeItems = [0, 1, 2, 3].map((k) => toggle('drum', k, shape(k, { cls: 'sw', fill: 'var(--ink)', stroke: 'var(--ink)', sw: 2 }), t('drums')[k], R.shapeKinds[k])).join('');
   return `${header(t('yourMelody'), 'scan-another', doodle('smiley', 40, -8))}
     <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
     <div class="stack-32" style="margin-top:16px">
       <section class="stack" aria-labelledby="h-matrix">
         <h2 class="h2" id="h-matrix">${t('matrixTitle')}</h2>
-        ${matrixHTML(H.grid)}
+        <div class="photo-frame matrix-photo">${R.matrixThumb ? `<img src="${R.matrixThumb}" alt="${t('matrixTitle')}">` : `<p class="small">${t('matrixMissing')}</p>`}</div>
       </section>
       <section class="stack" aria-labelledby="h-photo">
         <h2 class="h2" id="h-photo">${t('photoTitle')}</h2>
@@ -216,15 +221,14 @@ function homeResult() {
 
       <section class="stack" aria-labelledby="h-read">
         <h2 class="h2" id="h-read">${t('readTitle')}</h2>
+        <p class="small" style="margin-bottom:8px">${t('muteHint')}</p>
         <p class="label">${t('colorsLbl')}</p><div class="read-grid">${colorItems}</div>
-        <p class="label">${t('shapesLbl')}</p><div class="read-grid">${shapeItems}</div>
+        <p class="label read-gap">${t('shapesLbl')}</p><div class="read-grid">${shapeItems}</div>
       </section>
 
 
       <section class="actions">
         <button class="btn primary" data-a="save-open" ${H.savedId ? 'disabled' : ''}>${icon(H.savedId ? 'check' : 'save')}${H.savedId ? t('savedOk') : t('saveIt')}</button>
-        <button class="btn ${H.recording ? 'on' : ''}" data-a="rec" aria-pressed="${H.recording}"><span class="rec-dot" aria-hidden="true"></span>${H.recording ? t('recStop') : t('rec')}</button>
-        ${H.rec && !H.recording ? `<p class="small row" role="status">${icon('check')}${t('recDone')}</p>` : ''}
         <button class="link" style="justify-self:center" data-a="scan-another">${icon('scan')}${t('scanAnother')}</button>
       </section>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -260,7 +264,8 @@ function scoreHTML(cols) {
 /** barra che scorre e celle illuminate, senza ridisegnare la schermata */
 function matrixHTML(grid) {
   const steps = Array.from({ length: STEPS }, (_, s) => `<span class="${s % 4 === 0 ? 'beat' : ''}">${s + 1}</span>`).join('');
-  const lanes = grid.map((row, r) => `<div class="lane" role="group" aria-label="${t('drums')[r]}"><div class="lane-name" aria-hidden="true">${shape(r, { fill: 'var(--ink)', sw: 2 })}${t('drums')[r]}</div>
+  const offD = S.home.off?.drum || [];
+  const lanes = grid.map((row, r) => `<div class="lane ${offD.includes(r) ? 'muted' : ''}" role="group" aria-label="${t('drums')[r]}"><div class="lane-name" aria-hidden="true">${shape(r, { fill: 'var(--ink)', sw: 2 })}${t('drums')[r]}</div>
     <div class="cells">${row.map((on, s) => `<button class="cell ${on ? 'on' : ''} ${s % 4 === 0 ? 'beat' : ''}" data-a="cell" data-r="${r}" data-s="${s}" role="switch" aria-checked="${on}" aria-label="${t('drums')[r]}, ${t('stepLbl')} ${s + 1}">
       <span class="box">${on ? shape(r, { fill: 'var(--ink)', sw: 2 }) : ''}</span></button>`).join('')}</div></div>`).join('');
   return `<div class="matrix"><div class="steps" aria-hidden="true">${steps}</div><div class="grid-wrap">${lanes}<div class="playbar" id="playbar" style="left:-10px"></div></div></div>`;
@@ -312,15 +317,18 @@ async function scan(source) {
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     const cols = audio.fromCore(a.cols);
     const notes = cols.reduce((n, c) => n + c.length, 0);
-    H.reading = { cols, colors: a.colors, shapeKinds: a.shapeKinds, thumb: rgbaToDataURL(a.rectified), warning: !a.foundSheet ? t('noSheetFound') : notes === 0 ? t('noNotes') : '' };
-    H.grid = a.grid;
+    H.reading = { cols, colors: a.colors, shapeKinds: a.shapeKinds, thumb: rgbaToDataURL(a.rectified), matrixThumb: a.rectifiedMatrix ? rgbaToDataURL(a.rectifiedMatrix, 640, 200) : null, warning: !a.foundSheet ? t('noSheetFound') : notes === 0 ? t('noNotes') : '' };
+    H.grid = a.grid; H.off = { inst: [], drum: [] };
     H.phase = 'result';
   } catch (e) {
     console.error(e); H.phase = 'idle'; toast(String(e.message || e));
   }
   render(); window.scrollTo(0, 0);
 }
-const currentMelody = () => ({ id: 'home', cols: S.home.reading.cols, grid: S.home.grid, params: S.home.params });
+// strumenti e percussioni spenti dall'utente: non suonano e non vengono salvati
+const liveCols = () => { const o = S.home.off?.inst || []; return S.home.reading.cols.map((c) => c.filter((n) => !o.includes(n[0]))); };
+const liveGrid = () => { const o = S.home.off?.drum || []; return S.home.grid.map((r, k) => (o.includes(k) ? r.map(() => false) : [...r])); };
+const currentMelody = () => ({ id: 'home', cols: liveCols(), grid: liveGrid(), params: S.home.params });
 async function refreshPlay() { if (audio.isPlaying('home')) await audio.play(currentMelody(), 'home', onPos); }
 function onPos(p) { S.playPos = p; updatePlayUI(); }
 
@@ -581,7 +589,7 @@ function saveSheet() {
       const m = {
         id: uid(), name: draft.name.trim(), word: draft.word.trim(), mood: draft.mood, date: new Date().toISOString(),
         childIds: kind === 'g' ? [...groupById(id).members] : [id], groupId: kind === 'g' ? id : null,
-        cols: H.reading.cols, grid: H.grid.map((r) => [...r]), params: { ...H.params }, thumb: H.reading.thumb, hasRec: !!H.rec,
+        cols: liveCols(), grid: liveGrid(), params: { ...H.params }, thumb: H.reading.thumb, hasRec: !!H.rec,
       };
       if (H.rec) await putRec(m.id, H.rec);
       db.melodies.unshift(m); persist();
@@ -726,6 +734,11 @@ document.addEventListener('click', async (e) => {
     case 'scan-device': audio.audioCtx(); scan('assets/sample-drawing.jpg'); break;
     case 'scan-phone': audio.audioCtx(); document.getElementById('cam')?.click(); break;
     case 'scan-another': audio.stop(); S.playPos = -1; go(() => Object.assign(H, { phase: 'idle', reading: null, rec: null, recording: false, savedId: null })); break;
+    case 'mute': {
+      const kind = el.dataset.kind, k = +el.dataset.k; H.off = H.off || { inst: [], drum: [] };
+      const list = H.off[kind]; H.off[kind] = list.includes(k) ? list.filter((x) => x !== k) : [...list, k];
+      H.savedId = null; S.focus = `[data-a="mute"][data-kind="${kind}"][data-k="${k}"]`; render(); refreshPlay(); break;
+    }
     case 'cell': {
       const r = +el.dataset.r, s = +el.dataset.s, row = H.grid[r];
       if (!row[s] && row.filter(Boolean).length >= 3) { toast(t('maxMarks')); break; }

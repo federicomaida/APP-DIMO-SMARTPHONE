@@ -15,6 +15,13 @@ export const STEPS = 8;
 const READ = { x: 6, y: 6, w: 285, h: 198 };
 
 /** Legge una foto: foglio (melodia), forme piene e matrice fisica (percussioni a 8 passi). */
+// allarga un quadrilatero (lati orizzontali e verticali) per non tagliare la foto della matrix
+function growQuad(q: Quad, gx: number, gy: number): Quad {
+  const [a, b, c, d] = q;
+  const lerp = (p: {x:number;y:number}, r: {x:number;y:number}, k: number) => ({ x: p.x + (p.x - r.x) * k, y: p.y + (p.y - r.y) * k });
+  const h = [lerp(a, b, gx), lerp(b, a, gx), lerp(c, d, gx), lerp(d, c, gx)];
+  return [lerp(h[0], h[3], gy), lerp(h[1], h[2], gy), lerp(h[2], h[1], gy), lerp(h[3], h[0], gy)] as Quad;
+}
 export function analyze(img: RGBAImage) {
   const det = detectSheets(img);
   if (ROTATE_180) { if (det.sheet) det.sheet = rollQuad(det.sheet, 2); if (det.matrix) det.matrix = rollQuad(det.matrix, 2); }
@@ -41,7 +48,7 @@ export function analyze(img: RGBAImage) {
   }
   const colors = [0, 1, 2, 3, 4].map((i) => cols.some((c) => c.some((n) => n.inst === i)));
   const shapeKinds = [0, 1, 2, 3].map((k) => grid[k].some(Boolean));
-  return { cols, grid, colors, shapeKinds, shapes, foundSheet: !!det.sheet, foundMatrix: !!det.matrix, rectified: rectifySheet(img, sheet, 594, 420) };
+  return { cols, grid, colors, shapeKinds, shapes, foundSheet: !!det.sheet, foundMatrix: !!det.matrix, rectified: rectifySheet(img, sheet, 594, 420), rectifiedMatrix: det.matrix ? rectifySheet(img, growQuad(rollQuad(det.matrix, 2), 0.06, 0.22), 640, 200) : null };
 }
 
 export { renderLoop, encodeWav, barDur, SR, SCALES, defaultParams, COLS, ROWS, defaultQuads };

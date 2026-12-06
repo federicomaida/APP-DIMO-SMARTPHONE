@@ -469,3 +469,21 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .matrix .steps, .matrix .cells { padding: 0; }
 .matrix .lane-name { padding: 0 0 4px; }
 .matrix .grid-wrap { overflow: hidden; }
+
+/* "What DIMO read": strumenti e percussioni da accendere/spegnere */
+.read-item.toggle { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.read-item.toggle .txt { flex: 1; min-width: 0; }
+.read-item .switch { flex: none; width: 34px; height: 20px; border-radius: 10px; background: var(--ink); position: relative; transition: background .15s; }
+.read-item .switch span { position: absolute; top: 3px; left: 17px; width: 14px; height: 14px; border-radius: 50%; background: var(--white); transition: left .15s; }
+.read-item.toggle.off { border: 2px dashed var(--off); color: var(--ink-2); }
+.read-item.toggle.off .sw, .read-item.toggle.off > svg { opacity: .35; }
+.read-item.toggle.off .switch { background: var(--off); }
+.read-item.toggle.off .switch span { left: 3px; }
+@media (hover: hover) { .read-item.toggle:hover { background-color: #efede8; } }
+.read-item.toggle:active { transform: scale(0.97); }
+.read-gap { margin-top: 12px; }
+.matrix .lane.muted { opacity: .3; }
+.matrix-photo { display: grid; place-items: center; min-height: 72px; }
+.matrix-photo img { width: 100%; display: block; }
+.photo-frame.matrix-photo { aspect-ratio: 640 / 200; }
+.photo-frame.matrix-photo img { height: 100%; object-fit: cover; }
