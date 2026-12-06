@@ -191,13 +191,14 @@ function homeResult() {
     <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
     <div class="stack-32" style="margin-top:16px">
-      <section class="stack" aria-labelledby="h-matrix">
-        <h2 class="h2" id="h-matrix">${t('matrixTitle')}</h2>
+      <section class="stack" aria-labelledby="h-music">
+        <h2 class="h2" id="h-music">${t('musicTitle')}</h2>
+        <div class="sub-group"><h3 class="label sub-h" id="h-matrix">${t('matrixTitle')}</h3>
         <div class="photo-frame matrix-photo">${R.matrixThumb ? `<img src="${R.matrixThumb}" alt="${t('matrixTitle')}">` : `<p class="small">${t('matrixMissing')}</p>`}</div>
-      </section>
-      <section class="stack" aria-labelledby="h-photo">
-        <h2 class="h2" id="h-photo">${t('photoTitle')}</h2>
+        </div>
+        <div class="sub-group"><h3 class="label sub-h" id="h-photo">${t('photoTitle')}</h3>
         <div class="photo-frame">${R.thumb ? `<img src="${R.thumb}" alt="${t('melodyAlt', notes)}">` : thumbHTML({ id: 'x', cols: R.cols, grid: H.grid })}</div>
+      </div>
       </section>
       <section class="stack" aria-labelledby="h-score">
         <div class="row between"><h2 class="h2" id="h-score">${t('scoreTitle')}</h2>${doodle('notes', 40, 10)}</div>

@@ -487,3 +487,7 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .matrix-photo img { width: 100%; display: block; }
 .photo-frame.matrix-photo { aspect-ratio: 640 / 200; }
 .photo-frame.matrix-photo img { height: 100%; object-fit: cover; }
+.sub-group { display: grid; gap: 8px; }
+.sub-group + .sub-group { margin-top: 12px; }
+.sub-h { color: var(--ink-2); }
+[aria-labelledby="h-music"] > .h2 { margin-bottom: 4px; }
