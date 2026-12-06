@@ -128,6 +128,30 @@ export function facesFrame(seed = 1, n = 7, custom = null) {
   const spots = custom || [[-44, -40, -12], [124, -70, 8], [282, -36, -6], [-104, 520, 10], [330, 560, -12]];
   return `<div class="faces-frame">${spots.slice(0, n).map(([x, y, rot], i) => `<div style="position:absolute;left:${x}px;top:${y}px">${face(seed * 31 + i, 150, rot)}</div>`).join('')}</div>`;
 }
+// ---------------------------------------------------------------- schizzi decorativi (disegni originali da bambino)
+// Pochi, piccoli, solo vicino ai titoli: decorano senza coprire i contenuti. Sempre aria-hidden.
+const DOODLES = {
+  sun: () => `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      ${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<path d="M${(40 + Math.cos(a) * 21).toFixed(1)} ${(40 + Math.sin(a) * 21).toFixed(1)} L${(40 + Math.cos(a + 0.08) * 34).toFixed(1)} ${(40 + Math.sin(a + 0.08) * 34).toFixed(1)}" stroke="#2f6bd6" stroke-width="5"/>`; }).join('')}
+      <circle cx="40" cy="40" r="17" fill="#ffc928"/>
+      <path d="M33 37h.1M47 37h.1" stroke="#e3342c" stroke-width="4"/><path d="M32 45q8 7 16 0" stroke="#e3342c" stroke-width="3"/></g>`,
+  star: () => `<path d="M40 8 L48 30 L72 31 L53 45 L60 69 L40 55 L20 69 L27 45 L8 31 L32 30 Z" fill="#ffc928" stroke="#2f6bd6" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M34 40h.1M46 40h.1" stroke="#141414" stroke-width="4" stroke-linecap="round"/><path d="M35 47q5 4 10 0" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`,
+  smiley: () => `<circle cx="40" cy="40" r="30" fill="#ffd23a"/><path d="M30 34v6M50 34v6" stroke="#141414" stroke-width="4.5" stroke-linecap="round"/><path d="M24 46q16 18 32 0" fill="none" stroke="#141414" stroke-width="4" stroke-linecap="round"/>`,
+  notes: () => `<g fill="none" stroke="#e3342c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M28 58V20l30-8v38"/><path d="M28 24l30-8"/></g>
+      <ellipse cx="22" cy="58" rx="8" ry="6" fill="#e3342c" transform="rotate(-20 22 58)"/><ellipse cx="52" cy="50" rx="8" ry="6" fill="#e3342c" transform="rotate(-20 52 50)"/>`,
+  flower: () => `${Array.from({ length: 7 }, (_, i) => { const a = (i / 7) * Math.PI * 2; return `<ellipse cx="${(40 + Math.cos(a) * 17).toFixed(1)}" cy="${(36 + Math.sin(a) * 17).toFixed(1)}" rx="10" ry="7" fill="#f39bc0" transform="rotate(${(a * 180) / Math.PI} ${(40 + Math.cos(a) * 17).toFixed(1)} ${(36 + Math.sin(a) * 17).toFixed(1)})"/>`; }).join('')}
+      <circle cx="40" cy="36" r="9" fill="#ffc928"/><path d="M40 52 Q38 64 42 76" fill="none" stroke="#2fa64e" stroke-width="4" stroke-linecap="round"/>`,
+  heart: () => `<path d="M40 68 C14 50 10 30 22 20 C30 13 38 18 40 26 C42 18 50 13 58 20 C70 30 66 50 40 68 Z" fill="#e3342c"/>`,
+  squiggle: () => `<path d="M6 44 C14 26 22 58 30 40 S46 24 52 42 S66 56 74 36" fill="none" stroke="#2fa64e" stroke-width="5" stroke-linecap="round"/>`,
+  buddy: () => `<path d="M22 70 C18 46 20 26 30 20 C38 15 46 22 46 34 C52 30 60 36 58 46 C56 58 50 66 52 72" fill="#f08a24"/>
+      <path d="M30 32h.1M40 32h.1" stroke="#141414" stroke-width="4" stroke-linecap="round"/><path d="M30 40q5 5 10 0" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round"/>`,
+};
+/** uno schizzo piccolo e un po' storto; cls per posizionarlo */
+export function doodle(name, size = 56, rot = 0, cls = '') {
+  return `<svg class="doodle ${cls}" width="${size}" height="${size}" viewBox="0 0 80 80" aria-hidden="true" focusable="false" style="transform:rotate(${rot}deg)"><g filter="url(#crayon)">${DOODLES[name]()}</g></svg>`;
+}
+
 /** illustrazione per gli stati vuoti */
 export function emptyArt(seed = 3) {
   return `<div class="row" style="justify-content:center;gap:0">${face(seed, 96, -8)}${face(seed + 1, 96, 6)}${face(seed + 2, 96, -4)}</div>`;

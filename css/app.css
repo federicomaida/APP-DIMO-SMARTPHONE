@@ -416,3 +416,7 @@ button, .chip, .btn, .link { transition: background-color .12s ease, color .12s 
 .onb-top { justify-content: space-between; }
 .onb-back { width: 48px; display: flex; }
 .onb-logo { height: 22px; width: auto; }
+
+/* schizzi decorativi: pochi, piccoli, mai sopra i contenuti */
+.doodle { flex: none; pointer-events: none; display: block; }
+.page-head .doodle { margin-right: 4px; }

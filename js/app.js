@@ -5,7 +5,7 @@
 import { analyze, STEPS } from './dimo-core.js';
 import { t, setLang, getLang } from './i18n.js';
 import { db, persist, uid, MOODS, putRec, getRec, delRec, childById, groupById, melodiesOf, whoLabel } from './store.js';
-import { icon, shape, swatch, facesFrame, emptyArt, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
+import { icon, shape, swatch, facesFrame, emptyArt, doodle, thumbHTML, barChart, lineChart, hBarChart, INST, INST_ORDER } from './draw.js';
 import * as audio from './audio.js';
 
 const $app = document.getElementById('app');
@@ -66,12 +66,12 @@ function go(fn) { fn(); render(); window.scrollTo(0, 0); }
 
 /** Intestazione di ogni pagina: logo DIMO piccolo e fermo in alto a sinistra (porta alla Home di scansione),
  *  sotto il titolo della pagina allineato all'icona del profilo. */
-function header(title, back = null) {
+function header(title, back = null, deco = '') {
   return `<header class="appbar"><span class="appbar-side" aria-hidden="true"></span>
       <button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button>
       <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span>${esc(initial(db.account.name))}</span></button></header>
     <div class="page-head">${back ? `<button class="icon-btn back" data-a="${back}" aria-label="${t('back')}">${icon('left')}</button>` : ''}
-      <h1 class="title">${title}</h1></div>`;
+      <h1 class="title">${title}</h1>${deco}</div>`;
 }
 function tabbar() {
   const tabs = [['home', 'home', 'tabHome'], ['library', 'library', 'tabLibrary'], ['report', 'report', 'tabReport']];
@@ -144,14 +144,14 @@ function home() {
     ? `<div class="frame" aria-busy="true">${H.preview ? `<img class="drawing" src="${H.preview}" alt="">` : ''}<div class="scanline"></div>
         <div class="progress-msg" role="status"><span class="spinner" aria-hidden="true"></span>${t('scanning')}</div></div>`
     : `<div class="frame"><div class="waiting">${icon('scan')}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
-  return `${header(t('homeTitle'))}
+  return `${header(t('homeTitle'), null, doodle('star', 44, 12))}
     <div class="stack">
       ${box}
       <div class="actions">
         <button class="btn primary" data-a="scan-device" ${scanning ? 'disabled' : ''}>${icon('scan')}${t('scanDevice')}</button>
         <button class="btn" data-a="scan-phone" ${scanning ? 'disabled' : ''}>${icon('camera')}${t('usePhone')}</button>
       </div>
-      <button class="link" data-a="help-intro">${icon('help')}${t('howLink')}</button>
+      <div class="row between"><button class="link" data-a="help-intro">${icon('help')}${t('howLink')}</button>${doodle('squiggle', 48, -6)}</div>
       <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     </div>`;
 }
@@ -165,7 +165,7 @@ function homeResult() {
       <span class="txt"><b>${t('inst')[i]}</b><small>${R.colors[i] ? t('found') : t('notFound')}</small></span></div>`).join('');
   const shapeItems = [0, 1, 2, 3].map((k) => `<div class="read-item ${R.shapeKinds[k] ? '' : 'off'}">${shape(k, { cls: 'sw', fill: R.shapeKinds[k] ? 'var(--ink)' : 'none', stroke: R.shapeKinds[k] ? 'var(--ink)' : '#8a8780', sw: 2 })}
       <span class="txt"><b>${t('drums')[k]}</b><small>${t('shapesN')[k]} · ${R.shapeKinds[k] ? t('found') : t('notFound')}</small></span></div>`).join('');
-  return `${header(t('yourMelody'), 'scan-another')}
+  return `${header(t('yourMelody'), 'scan-another', doodle('smiley', 40, -8))}
     <div class="stack-8" style="margin-top:-8px"><p class="status-line">${icon('check')}${t('scanned')}</p>
       ${R.warning ? `<p class="small row">${icon('info')}${R.warning}</p>` : ''}</div>
     <div class="stack-32" style="margin-top:16px">
@@ -174,7 +174,7 @@ function homeResult() {
         <div class="photo-frame">${R.thumb ? `<img src="${R.thumb}" alt="${t('melodyAlt', notes)}">` : thumbHTML({ id: 'x', cols: R.cols, grid: H.grid })}</div>
       </section>
       <section class="stack" aria-labelledby="h-score">
-        <h2 class="h2" id="h-score">${t('scoreTitle')}</h2>
+        <div class="row between"><h2 class="h2" id="h-score">${t('scoreTitle')}</h2>${doodle('notes', 40, 10)}</div>
         ${scoreHTML(R.cols)}
         <div class="axis-hint" aria-hidden="true"><span>${t('timeLbl')}</span><span>${t('highLbl')}</span></div>
         <button class="btn primary" data-a="preview" aria-pressed="${playing}">${icon(playing ? 'stop' : 'play')}<span>${playing ? t('stopPlay') : t('play')}</span></button>
@@ -336,7 +336,7 @@ function library() {
       <button class="export-btn" data-a="export-one" data-id="${m.id}" aria-label="${t('exportPdf')}: ${esc(m.name)}">${icon('download')}<span>PDF</span></button>
     </div>`).join('');
   const empty = `<div class="empty">${emptyArt(L.when === 'day' ? 11 : 21)}<p class="h2">${L.when === 'day' ? t('emptyDay') : db.melodies.length ? t('emptyList') : t('emptyStart')}</p><p class="small">${t('emptyHint')}</p></div>`;
-  return `${header(t('libTitle'))}
+  return `${header(t('libTitle'), null, doodle('flower', 48, -10))}
     <div class="stack">
       <div class="filterbar" role="group" aria-label="Filters">
         <button class="chip" data-a="lib-all" aria-pressed="${noFilter}">${t('all')}</button>
@@ -351,7 +351,7 @@ function library() {
 
 // ================================================================ REPORT
 function report() {
-  const head = header(t('repTitle'));
+  const head = header(t('repTitle'), null, doodle('sun', 50, 0));
   const R = S.rep, isKids = R.view === 'children';
   const list = isKids ? db.children : db.groups;
   if (isKids && !childById(R.childId)) R.childId = db.children[0]?.id ?? null;
@@ -392,7 +392,7 @@ function report() {
     </section>
     <section class="chart-card stack"><h2 class="chart-title">${t('perMonth')}</h2>${barChart(labels, perMonth, { label: t('perMonth') })}</section>
     <section class="chart-card stack"><h2 class="chart-title">${t('variety')}</h2>${lineChart(labels, variety, { label: t('variety') })}<p class="small">${t('varietyNote')}</p></section>
-    <section class="chart-card stack"><h2 class="chart-title">${t('instUse')}</h2>${hBarChart(instUse, { label: t('instUse') })}</section>
+    <section class="chart-card stack"><div class="row between"><h2 class="chart-title">${t('instUse')}</h2>${doodle('buddy', 40, 6)}</div>${hBarChart(instUse, { label: t('instUse') })}</section>
   </div>`;
 }
 
@@ -400,7 +400,7 @@ function report() {
 const sw = (a, on, label) => `<label class="switch"><input type="checkbox" role="switch" data-a="${a}" ${on ? 'checked' : ''} aria-label="${label}"><span class="track"></span><span class="knob"></span></label>`;
 function profile() {
   const a = db.account, st = db.settings;
-  return `${header(t('profTitle'), 'close-profile')}
+  return `${header(t('profTitle'), 'close-profile', doodle('heart', 38, 10))}
     <div class="stack-32">
       <section class="card stack">
         <div class="row" style="gap:12px"><span class="avatar" aria-hidden="true">${esc(initial(a.name))}</span>
