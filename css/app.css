@@ -504,8 +504,10 @@ svg.si { width: 26px; height: 26px; flex: none; display: block; }
 .avatar-btn .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,0); transition: box-shadow .15s ease-out; }
 @media (hover: hover) {
   .avatar-btn:hover { background: none; }
-  .avatar-btn:hover .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,1); }
+  .avatar-btn:not([aria-current="page"]):hover .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,1); }
 }
 .avatar-btn:focus-visible .av-top { box-shadow: 0 0 0 2px var(--white), 0 0 0 3.5px rgba(20,20,20,1); }
 /* profilo aperto: l'omino diventa nero pieno */
 .avatar-btn[aria-current="page"] .av-top .person-fill { fill: #111; }
+.avatar-btn[aria-current="page"] { cursor: default; }
+.avatar-btn[aria-current="page"]:active { transform: none; }
