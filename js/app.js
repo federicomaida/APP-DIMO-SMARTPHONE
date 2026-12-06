@@ -39,7 +39,7 @@ function render() {
   else if (S.profile) body = profile();
   else body = { home, library, report }[S.tab]();
   const page = S.sub ? 'sub' : S.profile ? 'profile' : S.tab === 'home' && S.home.phase === 'result' ? 'result' : S.tab;
-  $app.innerHTML = `<main class="screen" id="main">${edgeDoodles(page)}${body}</main>${tabbar()}`;
+  $app.innerHTML = `<main class="screen${page === 'home' ? ' fit' : ''}" id="main">${edgeDoodles(page)}${body}</main>${tabbar()}`;
   afterRender();
 }
 function afterRender() {
@@ -86,7 +86,7 @@ function edgeDoodles(page) {
 function header(title, back = null, deco = '') {
   return `<header class="appbar"><span class="appbar-side" aria-hidden="true"></span>
       <button class="logo-btn" data-a="go-home" aria-label="${t('goHome')}"><img class="logo-sm" src="assets/dimo-logo.png" alt=""></button>
-      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span>${esc(initial(db.account.name))}</span></button></header>
+      <button class="avatar-btn" data-a="open-profile" aria-label="${t('profileBtn')}" ${S.profile && !S.sub ? 'aria-current="page"' : ''}><span class="kid-av av-top">${AVATAR_STD}</span></button></header>
     <div class="page-head">${back ? `<button class="icon-btn back" data-a="${back}" aria-label="${t('back')}">${icon('left')}</button>` : ''}
       <h1 class="title">${title}</h1>${deco}</div>`;
 }
@@ -162,7 +162,7 @@ function home() {
         <div class="progress-msg" role="status"><span class="spinner" aria-hidden="true"></span>${t('scanning')}</div></div>`
     : `<div class="frame"><div class="waiting">${icon('scan')}<p class="h2">${t('waiting')}</p><p class="small">${t('waitingSub')}</p></div></div>`;
   return `${header(t('homeTitle'), null, doodle('star', 44, 12))}
-    <div class="stack">
+    <div class="stack home-stack">
       ${box}
       <div class="actions">
         <button class="btn primary" data-a="scan-device" ${scanning ? 'disabled' : ''}>${icon('scan')}${t('scanDevice')}</button>
@@ -427,7 +427,7 @@ function profile() {
   return `${header(t('profTitle'), 'close-profile', doodle('heart', 38, 10))}
     <div class="stack-32">
       <section class="card stack">
-        <div class="row" style="gap:12px"><span class="avatar" aria-hidden="true">${esc(initial(a.name))}</span>
+        <div class="row" style="gap:12px"><span class="kid-av" style="--s:56px" aria-hidden="true">${AVATAR_STD}</span>
         <div class="grow"><p class="h2">${esc(a.name)}</p><p class="small">${esc(a.email)} · ${t('teacher')}</p></div></div>
         <button class="btn compact" style="width:100%" data-a="account-edit">${t('modify')}</button>
       </section>
