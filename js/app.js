@@ -639,17 +639,23 @@ async function detailSheet(id) {
   if (!m) return;
   const rec = await getRec(m.id);
   let playingHere = false, recAudio = null;
-  const html = () => `<div class="stack">
+  const html = () => `<div class="detail">
     <div class="detail-thumb" role="img" aria-label="${esc(m.name)}">${thumbHTML(m)}</div>
-    <dl class="meta-list"><dt>${t('when')}</dt><dd>${fmtDate(m.date)}</dd><dt>${t('by')}</dt><dd>${esc(whoLabel(m))}</dd>
-      <dt>${t('mood')}</dt><dd>${moodName(m.mood)}</dd><dt>${t('speed')}</dt><dd>${m.params.bpm} BPM · ${t(m.params.scale)}</dd></dl>
-    ${m.word ? `<div class="stack-8"><p class="label">${t('wordBack')}</p><p class="word">“${esc(m.word)}”</p></div>` : ''}
-    <button class="btn primary" data-s="play" aria-pressed="${playingHere}">${icon(playingHere ? 'stop' : 'play')}${playingHere ? t('stopPlay') : t('play')}</button>
-    <div class="actions-2">
-      <button class="btn" data-s="share">${icon('share')}${t('share')}</button>
-      <button class="btn" data-s="pdf">${icon('download')}${t('exportPdf')}</button>
-    </div>
-    <button class="btn danger" data-s="del">${icon('trash')}${t('del')}</button></div>`;
+    <dl class="meta-rows">
+      <div><dt>${t('when')}</dt><dd>${fmtDate(m.date)}</dd></div>
+      <div><dt>${t('by')}</dt><dd>${esc(whoLabel(m))}</dd></div>
+      <div><dt>${t('mood')}</dt><dd>${moodName(m.mood)}</dd></div>
+      <div><dt>${t('speed')}</dt><dd>${m.params.bpm} BPM · ${t(m.params.scale)}</dd></div>
+      ${m.word ? `<div><dt>${t('wordBack')}</dt><dd>“${esc(m.word)}”</dd></div>` : ''}
+    </dl>
+    <div class="detail-actions">
+      <button class="btn primary" data-s="play" aria-pressed="${playingHere}">${icon(playingHere ? 'stop' : 'play')}${playingHere ? t('stopPlay') : t('play')}</button>
+      <div class="actions-3">
+        <button class="btn compact" data-s="share">${icon('share')}${t('share')}</button>
+        <button class="btn compact" data-s="pdf">${icon('download')}${t('exportShort')}</button>
+        <button class="btn compact danger" data-s="del">${icon('trash')}${t('del')}</button>
+      </div>
+    </div></div>`;
   const stopHere = () => { audio.stop(); recAudio?.pause(); playingHere = false; };
   const bd = openSheet(esc(m.name), html(), async (a) => {
     if (a === 'play') {

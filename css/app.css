@@ -527,3 +527,18 @@ section[aria-label] .photo-frame { border: 0; border-radius: 16px; }
 .read-item.toggle.mini .switch { width: 28px; height: 16px; border-radius: 8px; }
 .read-item.toggle.mini .switch span { top: 2.5px; left: 14.5px; width: 11px; height: 11px; }
 .read-item.toggle.mini.off .switch span { left: 2.5px; }
+
+/* dettaglio melodia nella Library: gerarchia più chiara */
+.detail { display: grid; gap: 20px; }
+.detail .detail-thumb { border: 0; border-radius: 16px; background: var(--fill); }
+.meta-rows { margin: 0; display: grid; }
+.meta-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid #e4e2dc; }
+.meta-rows > div:first-child { padding-top: 0; }
+.meta-rows dt { font: 400 15px var(--sans); color: var(--ink-2); }
+.meta-rows dd { margin: 0; font: 400 16px var(--sans); color: var(--ink); text-align: right; }
+.detail-actions { display: grid; gap: 10px; margin-top: 4px; }
+.actions-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.actions-3 .btn { font-weight: 600; font-size: 15px; padding: 0 8px; gap: 6px; min-width: 0; }
+.actions-3 .btn svg.i { width: 18px; height: 18px; }
+.detail .detail-thumb { border: 1px solid #e4e2dc; }
+.meta-rows dt::first-letter { text-transform: uppercase; }
